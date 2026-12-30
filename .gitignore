@@ -1,0 +1,58 @@
+# ── Entorno y configuración local ────────────────────────────────────────────
+.venv/
+venv/
+.env
+*.env
+!.env.example
+
+# ── Datos de la instalación ──────────────────────────────────────────────────
+# La base, los adjuntos y el logotipo son información de la entidad: no se versionan
+# ni se distribuyen. El respaldo de la carpeta datos/ es lo que los conserva.
+datos/*.db
+datos/*.db-wal
+datos/*.db-shm
+datos/evidencias/
+datos/apariencia/
+!datos/.gitkeep
+!datos/evidencias/.gitkeep
+
+# ── Cachés de Python y de las herramientas de análisis ───────────────────────
+# Se regeneran solas y contienen rutas absolutas del equipo donde se ejecutaron,
+# así que no deben acabar en un paquete que se entrega a la entidad.
+__pycache__/
+*.py[cod]
+*.pyo
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ── Empaquetado y editores ──────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Scripts SQL generados: se producen con scripts/generar_sql.py cuando hacen falta
+sql_servidor/
+
+# Material de pentest y datos de prueba de seguridad: no publicar en el repositorio.
+pentest/
+scripts/pentest.py
+
+# Informes internos de evaluación (revisión de código/seguridad, funcional y manual).
+# Son artefactos de auditoría con hallazgos y debilidades: no se publican.
+REPORTE_DAAS.md
+REPORTE_funcionalidad_DAAS.md
+REPORTE_manual_DAAS.md
+
+# Entornos y salidas locales de pruebas.
+.analysis-*
+.test-artifacts/
+pytest-cache-files-*/
+.claude/

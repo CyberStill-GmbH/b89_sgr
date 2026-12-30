@@ -1,0 +1,85 @@
+# Dependencias del SGR — versiones ancladas
+#
+# Se fijan exactas y no con rangos abiertos. Con «>=» la instalación de hoy y la de dentro de
+# seis meses pueden traer versiones distintas, y un cambio de comportamiento en una biblioteca
+# aparecería como un defecto del sistema sin que nada hubiera cambiado en su código. Para un
+# sistema que sostiene la matriz de riesgos de una entidad supervisada, poder reproducir la
+# instalación exacta importa más que tener siempre lo último.
+#
+# Para actualizar: cambia la versión aquí, ejecuta scripts/verificar.py completo, y solo
+# entonces da el cambio por bueno.
+
+fastapi==0.140.0
+uvicorn[standard]==0.51.0
+SQLAlchemy==2.0.51
+pydantic[email]==2.13.4
+pydantic-settings==2.14.2
+python-multipart==0.0.32
+openpyxl==3.1.5
+python-docx==1.2.0
+
+# Códigos QR para configurar el segundo factor. Es Python puro y no necesita Pillow: emite el
+# código en SVG, que es lo que consume el navegador. El algoritmo TOTP en sí NO usa
+# dependencias: son cuarenta líneas de la biblioteca estándar, con vectores de prueba oficiales
+# que la suite comprueba en cada ejecución.
+#
+# Si esta biblioteca falta, el sistema sigue funcionando: la pantalla ofrece escribir la clave
+# a mano en lugar de escanear.
+qrcode==8.2
+
+# La base de zonas horarias. En Linux y macOS viene con el sistema; en Windows no, y sin ella
+# el sistema no podría mostrar la hora local de la entidad.
+tzdata==2025.2
+
+# Cifrado de las credenciales que se administran desde la pantalla —hoy, la contraseña del
+# buzón de correo—. Se guardan cifradas con una clave derivada de SECRET_KEY, que vive en el
+# archivo .env: un respaldo de la base, por sí solo, no entrega ninguna.
+#
+# Se usa Fernet en lugar de componer primitivas a mano. Cifrado autenticado, revisado por
+# mucha más gente de la que revisará este sistema.
+#
+# Si falta, el sistema ARRANCA IGUAL: las credenciales en base quedan deshabilitadas y la
+# pantalla pide ponerlas en el .env. Un sistema de gestión de riesgos que no levanta por no
+# poder guardar una contraseña de correo sería una prioridad mal puesta.
+cryptography==46.0.6
+
+# ── Conectores de base de datos, NO instalados de fábrica ───────────────────
+#
+# El sistema funciona con SQLite sin nada más. Para un servidor compartido hace falta un motor de
+# verdad, y su conector se instala aparte porque depende de un driver del sistema operativo que no
+# toda instalación quiere:
+#
+#   pip install pyodbc              → SQL Server (necesita el ODBC Driver 18 instalado)
+#   pip install "psycopg[binary]"   → PostgreSQL
+#
+# Anclarlos acá haría fallar la instalación en un equipo sin esos drivers, que es la mayoría de
+# los equipos donde se prueba el sistema.
+# WebAuthn/FIDO2: las llaves de seguridad físicas —YubiKey y equivalentes— como segundo
+# factor. Anclada como el resto: una versión distinta en producción cambiaría la verificación
+# de firmas, que es lo último que conviene que se mueva sin que nadie lo decida.
+#
+# Se queda en 2.8.0 y NO sube a 3.0.0 a propósito. La 3.0.0 exige cryptography>=49, y esta
+# instalación ancla cryptography==46.0.6 unas líneas más arriba —la misma que usa el cifrado
+# de las credenciales guardadas en base—. Subirla para poder usar webauthn 3 significaría
+# mover la biblioteca criptográfica de todo el sistema por una función nueva, que es
+# exactamente el orden de prioridades equivocado. La 2.8.0 exige cryptography>=46.0.0, que la
+# versión anclada ya cumple, y ofrece la misma API: se verificó llamada por llamada.
+webauthn==2.8.0
+
+# PostgreSQL. Opcional: el sistema funciona con SQLite sin instalarlo, y con Postgres en
+# cuanto DATABASE_URL apunte a uno. Se recomienda Postgres en producción por dos razones que
+# pesan más que los tipos: SQLite serializa las escrituras —con varias personas trabajando la
+# matriz a la vez aparecen bloqueos— y no ofrece recuperación a un punto en el tiempo, que es
+# lo que pregunta una revisión cuando se habla de respaldos.
+#
+# La variante [binary] trae la biblioteca compilada y no exige tener libpq en el equipo, que
+# es lo que suele atascar la instalación en Windows.
+psycopg[binary]==3.3.6
+
+# ── Redis (OPCIONAL) ─────────────────────────────────────────────────────────
+# Límite de intentos COMPARTIDO entre procesos/réplicas y caché de parámetros calientes para
+# no saturar la base. El sistema FUNCIONA SIN ESTO: si REDIS_HABILITADO=false o el servidor no
+# responde, el límite y la caché usan memoria del proceso. Se instala aparte, como los
+# conectores de base, porque no toda instalación de un solo proceso lo necesita:
+#     pip install redis
+# redis==6.4.0

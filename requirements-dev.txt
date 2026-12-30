@@ -1,0 +1,6 @@
+# Herramientas de calidad y pruebas. Instalar después de requirements.txt.
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx2==2.18.4
+ruff==0.15.2
+pip-audit==2.10.1

@@ -1,0 +1,16 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-ra --strict-markers --strict-config -p no:cacheprovider --basetemp=.test-artifacts/pytest"
+markers = [
+  "unit: pruebas unitarias sin infraestructura externa",
+  "integration: pruebas de integración con API y base temporal",
+  "e2e: recorridos completos de usuario en la aplicación",
+  "legacy: puente temporal para las verificaciones existentes",
+]
+
+[tool.ruff.lint]
+# SQLAlchemy Boolean expressions commonly use explicit == True in this legacy app.
+ignore = ["E712"]
