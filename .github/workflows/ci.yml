@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    env:
+      PYTHON_VERSION: ${{ matrix.python-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run unit, integration and end-to-end tests in Docker
+        run: docker compose -f compose.test.yml run --build --rm test
+
+  quality:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the runtime image
+        run: docker build --tag sgr-app:ci .
+      - name: Validate production Compose configuration
+        run: docker compose --env-file .env.docker.example -f compose.yml config --quiet
+      - name: Lint Python in the test image
+        run: docker compose -f compose.test.yml run --build --rm --entrypoint ruff test check app tests
+      - name: Check Python syntax in the test image
+        run: docker compose -f compose.test.yml run --build --rm --entrypoint python test -m compileall -q app tests
+      - name: Audit installed Python dependencies
+        run: docker compose -f compose.test.yml run --build --rm --entrypoint pip-audit test --local --strict
