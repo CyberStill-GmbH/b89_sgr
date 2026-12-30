@@ -56,3 +56,7 @@ REPORTE_manual_DAAS.md
 .test-artifacts/
 pytest-cache-files-*/
 .claude/
+
+# Flujos de CI: requieren un token con scope "workflow" para subirse.
+# Quita esta línea y haz commit tras: gh auth refresh -s workflow
+.github/workflows/
