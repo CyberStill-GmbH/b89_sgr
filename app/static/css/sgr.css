@@ -1,0 +1,2610 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   SGR — Sistema de Gestión de Riesgos · B89
+   Aplicación del Manual de Marca B89 v1.0 (2026)
+
+   El manual define DOS MUNDOS con la misma paleta: campos saturados en
+   marketing, y color COMO ACENTO en producto. Esto es producto, así que manda
+   la proporción de la página 08: 62 % lienzo blanco · 24 % tinta · 14 % color.
+   Por eso el rosa no cubre superficies: aparece en lo que se toca.
+
+   PALETA DE MARCA (pág. 06)
+     Pink    #FF5999   primario · CTA, foco, acentos
+     Blue    #109CFF   info y enlaces
+     Yellow  #FFC135   destacados
+     Teal    #00E0C3   positivo
+     Orange  #FF8F15   cola del degradado firma
+     Indigo  #211CB3   profundidad
+
+   NEUTRALES (pág. 08)
+     Tinta      #0B0B0D   texto primario, y el negro «sticker» de la marca
+     Secundario #63636C
+     Hundida    #F7F7F8   el lienzo de la aplicación
+     Borde      #E4E4E8
+
+   REGLA DE CONTRASTE. El manual dice «tinta casi negra sobre color»: el rosa
+   se usa como relleno sólido con la tinta encima, nunca al revés. El rosa da
+   6.6 contra la tinta, así que esa combinación se sostiene; rosa como texto
+   sobre blanco daría 2.8 y no se usa nunca.
+
+   SEMÁFORO DE RIESGO. Los estados del manual —Éxito, Aviso, Error, Info— son
+   cuatro y el semáforo regulatorio necesita CINCO niveles, así que el quinto
+   («Muy alto») se deriva oscureciendo el Error, sin inventar un hue nuevo, tal
+   como pide la página 06. Además, los tonos plenos del manual no alcanzan 4.5
+   como TEXTO sobre su propio tinte: acá el tono pleno va al relleno y al borde
+   —que es lo que dice la página 08— y el texto usa la versión oscurecida del
+   mismo hue. Ningún estado usa el rosa: el rosa es marca, no estado.
+
+   FORMA (pág. 10). Rejilla de 4 px. Radios 8/12/16/20/28/36 y pill para todo
+   lo accionable. Tarjeta: blanca, radio 20, sombra suave, sin borde.
+
+   TIPOGRAFÍA (pág. 09). Satoshi hace todo el trabajo y el sistema se construye
+   con PESO, no con familias distintas. Satoshi es de Indian Type Foundry y no
+   puede descargarse en tiempo de ejecución —el sistema debe funcionar sin red—,
+   así que se carga desde app/static/fonts/ si los archivos están ahí y, si no,
+   cae a una geométrica de sistema. Ver FUENTES.md.
+
+   Las cifras van en monoespaciada tabular: son asientos que deben alinearse en
+   columna, y eso el manual no lo cubre porque no contempla tablas de datos.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Satoshi, si la entidad instaló los archivos en app/static/fonts/.
+   Sin ellos estas reglas no hacen nada y la pila de respaldo se encarga. */
+@font-face { font-family: "Satoshi"; font-weight: 300; font-style: normal; font-display: swap;
+             src: url("/fonts/Satoshi-Light.woff2") format("woff2"); }
+@font-face { font-family: "Satoshi"; font-weight: 400; font-style: normal; font-display: swap;
+             src: url("/fonts/Satoshi-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Satoshi"; font-weight: 500; font-style: normal; font-display: swap;
+             src: url("/fonts/Satoshi-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Satoshi"; font-weight: 700; font-style: normal; font-display: swap;
+             src: url("/fonts/Satoshi-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Satoshi"; font-weight: 900; font-style: normal; font-display: swap;
+             src: url("/fonts/Satoshi-Black.woff2") format("woff2"); }
+
+:root {
+  /* Cromado */
+  --tinta:      #0b0b0d;   /* Tinta B89: texto primario, menú y el negro «sticker» */
+  --tinta-alta: #17171b;   /* menú lateral, un punto levantado sobre la tinta */
+  --papel:      #f7f7f8;   /* superficie hundida del manual: el lienzo */
+  --nieve:      #ffffff;
+  --grafito:    #3d3d45;
+  --niebla:     #63636c;   /* texto secundario del manual: 5.6 sobre el lienzo */
+  --niebla-osc: #a0a0a8;   /* el equivalente sobre el cromado en tinta */
+  --linea:      #e4e4e8;   /* borde sutil del manual */
+  --linea-sua:  #f0f0f3;
+  --amarillo:   #ff5999;   /* B89 Pink, el primario: relleno sólido con tinta encima */
+  --amarillo-f: #f5478d;   /* rosa presionado; el hover sube el brillo, no oscurece */
+  --arena:      #dcefff;   /* Blue 100: el informativo del manual */
+  --arena-lin:  #a9d8ff;   /* Blue 300 */
+  --arena-txt:  #0a6fb8;   /* Blue 700, que el manual reserva para texto sobre su tinte */
+
+  /* Estados de riesgo — uso exclusivo */
+  --verde:      #046b55;   /* Éxito oscurecido para leerse como texto */
+  --verde-f:    #cffbf3;   /* Teal 100 */
+  --ambar:      #8a5a00;   /* Aviso oscurecido para leerse como texto */
+  --ambar-f:    #fff2cf;   /* Yellow 100 */
+  --rojo:       #c21f42;   /* Error oscurecido para usarse como texto */
+  --rojo-f:     #ffe4e9;
+  --rojo-puro:  #ff3b5c;   /* Error del manual, para rellenos sólidos e iconos */
+  --granate:    #8e0f2c;   /* quinto nivel: Error oscurecido, sin hue nuevo */
+  --granate-f:  #ffd4dc;
+
+  /* TIPOGRAFÍA — Manual de Marca, pág. 09
+     SATOSHI hace todo el trabajo: el sistema se construye con PESO, no con familias
+     distintas, así que cuerpo y rótulo comparten familia y se distinguen por peso.
+     Satoshi NO viene con el sistema operativo: si los archivos no están en
+     app/static/fonts/, las reglas @font-face de arriba no hacen nada y esta pila cae
+     a la familia de interfaz. Ver FUENTES.md. */
+  --cuerpo: "Satoshi", "Segoe UI Variable", "Segoe UI", -apple-system, system-ui, sans-serif;
+  --rotulo: "Satoshi", "Segoe UI Variable", "Segoe UI", -apple-system, system-ui, sans-serif;
+  /* Las cifras van en monoespaciada tabular para que los importes y los códigos se
+     alineen en columna. */
+  --cifra:  Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+
+  /* Radios del manual, pág. 10 */
+  --radio-xs: 8px;
+  --radio-sm2: 12px;
+  --radio-md: 16px;
+  --radio: 20px;      /* el de la tarjeta */
+  --radio-xl: 28px;
+  --radio-2xl: 36px;
+  --pill: 999px;      /* todo lo accionable */
+  --rosa-foco: rgba(255, 89, 153, .38);
+  --radio-sm: 12px;
+  --rail: 248px;
+  --membrete: 56px;
+  --sombra: 0 1px 2px rgba(11, 11, 13, .04), 0 8px 24px rgba(11, 11, 13, .07);
+  --sombra-alta: 0 12px 40px rgba(11, 11, 13, .16);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--cuerpo);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--papel);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Toda cifra se alinea en columna */
+.cifra, td.cifra, .codigo, .score {
+  font-family: var(--cifra);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* El enlace se distingue por el subrayado en el acento, no por el color del texto,
+   que sobre blanco necesita seguir siendo oscuro para leerse bien. */
+a {
+  color: var(--tinta);
+  text-decoration: underline;
+  text-decoration-color: var(--amarillo);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+a:hover { text-decoration-thickness: 3px; text-decoration-color: var(--amarillo-f); }
+
+/* «El foco muestra un anillo rosa de marca» (pág. 10). */
+:focus-visible {
+  outline: 2px solid var(--amarillo);
+  outline-offset: 2px;
+}
+
+/* ── Rótulos: cintillos institucionales ─────────────────────────────────── */
+
+.rotulo {
+  font-family: var(--rotulo);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--niebla);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   INGRESO — tarjeta partida (formulario + panel de marca)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#ingreso {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--papel);
+  padding: 28px 20px;
+}
+
+.ingreso-caja {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  background: var(--nieve);
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  box-shadow: var(--sombra-alta);
+  overflow: hidden;
+  min-height: 560px;
+}
+
+.ingreso-formulario {
+  display: flex;
+  flex-direction: column;
+  background: var(--nieve);
+  min-width: 0;
+}
+
+.ingreso-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 28px 0;
+}
+
+.ingreso-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ingreso-logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--tinta);
+  color: var(--amarillo);
+  font-family: var(--rotulo);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.ingreso-nombre {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--tinta);
+}
+
+.ingreso-ayuda-top {
+  margin: 0;
+  font-size: 12px;
+  color: var(--niebla);
+  text-align: right;
+  max-width: 18ch;
+  line-height: 1.3;
+}
+
+.ingreso-cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 48px 24px;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.ingreso-cuerpo h1 {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  text-align: center;
+  color: var(--tinta);
+}
+
+.ingreso-cuerpo .apunte {
+  margin: 0 0 26px;
+  color: var(--grafito);
+  font-size: 14px;
+  text-align: center;
+}
+
+.ingreso-cuerpo .campo > label {
+  font-size: 13px;
+  color: var(--tinta);
+}
+
+.campo-icono {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo-icono .icono {
+  position: absolute;
+  left: 12px;
+  color: var(--niebla);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.campo-icono input[type=text],
+.campo-icono input[type=password] {
+  padding: 10px 44px 10px 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.campo-icono .ver-clave {
+  position: absolute;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--niebla);
+  cursor: pointer;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.campo-icono .ver-clave:hover { color: var(--tinta); background: var(--papel); }
+
+/* En diálogos solo va el ojo a la derecha; sin icono izquierdo del login */
+.campo-icono.solo-ojo input[type=text],
+.campo-icono.solo-ojo input[type=password] {
+  padding: 8px 44px 8px 11px;
+  height: auto;
+  border-radius: var(--radio-sm);
+}
+.campo .campo-icono.solo-ojo { margin: 0; }
+
+.ingreso-recordatorio {
+  margin: -4px 0 18px;
+  font-size: 12.5px;
+  color: var(--niebla);
+  line-height: 1.4;
+}
+
+.ingreso-cuerpo .boton.principal {
+  height: 46px;
+  border-radius: 999px;
+  font-size: 14.5px;
+}
+
+/* ── Ingreso con la cuenta corporativa ──────────────────────────────────── */
+
+/* El separador es una regla con la palabra encima, y no un borde suelto: sin la palabra, dos
+   botones seguidos parecen alternativas del mismo peso, y no lo son. La cuenta local es el
+   camino que funciona siempre; la corporativa es el cómodo mientras Azure responda. */
+.ingreso-separador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--niebla);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.ingreso-separador::before,
+.ingreso-separador::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--linea-sua);
+}
+
+#entrar-microsoft {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+#entrar-microsoft svg { flex: none; }
+#entrar-microsoft:disabled { opacity: .6; cursor: progress; }
+
+.ingreso-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 28px 18px;
+  font-size: 11.5px;
+  color: var(--niebla);
+  border-top: 1px solid var(--linea-sua);
+}
+
+.ingreso-pie-metodo { color: var(--grafito); }
+
+/* Buscador de una lista */
+.barra-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.barra-busqueda input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+}
+/* La crucecita nativa de Chrome para vaciar el campo */
+.barra-busqueda input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* Panel derecho de marca */
+/* El ingreso es la única superficie donde el manual admite el mundo «marketing»:
+   campo de color a sangre con el degradado firma. Dentro del sistema manda otra
+   vez la proporción de producto. Ángulo 105° y los dos stops exactos. */
+.ingreso-panel {
+  position: relative;
+  background: linear-gradient(105deg, #ff2a9c 0%, #ff8f15 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 36px;
+  border-left: none;
+  color: #fff;
+}
+
+/* Remi, la mascota. Pág. 12: lanzamientos, velocidad, «despegamos». */
+.ingreso-mascota {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 196px;
+  max-width: 46%;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 12px 28px rgba(11, 11, 13, .22));
+}
+
+/* Las curvas de nivel del patrón topográfico, al 14 % y siempre detrás. */
+.ingreso-panel-deco {
+  position: absolute;
+  inset: -20% -30% auto auto;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .22);
+  box-shadow:
+    0 0 0 40px rgba(255, 255, 255, .07),
+    0 0 0 42px rgba(255, 255, 255, .16),
+    0 0 0 92px rgba(255, 255, 255, .06),
+    0 0 0 94px rgba(255, 255, 255, .14);
+  pointer-events: none;
+}
+
+.ingreso-panel-cuerpo {
+  position: relative;
+  z-index: 1;
+  max-width: 340px;
+}
+
+.ingreso-panel-sigla {
+  margin: 0 0 18px;
+  font-family: var(--rotulo);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  color: rgba(255, 255, 255, .86);
+}
+
+.ingreso-cita {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.ingreso-panel-firma {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* El avatar del manual: monograma blanco sobre el negro sticker, esquina redonda. */
+.ingreso-panel-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radio-sm2);
+  background: var(--tinta);
+  object-fit: contain;
+  padding: 8px;
+  flex: none;
+}
+
+.ingreso-panel-firma strong {
+  display: block;
+  font-size: 13.5px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.ingreso-panel-firma span {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, .82);
+  margin-top: 2px;
+}
+
+.ingreso-panel-puntos {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 36px;
+}
+
+.ingreso-panel-puntos i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .38);
+}
+
+.ingreso-panel-puntos i.activo {
+  width: 22px;
+  border-radius: var(--pill);
+  background: #fff;
+}
+
+@media (max-width: 860px) {
+  .ingreso-caja {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    max-width: 440px;
+  }
+  .ingreso-panel { display: none; }
+  .ingreso-cuerpo { padding: 24px 24px 20px; }
+  .ingreso-top { padding: 18px 20px 0; }
+  .ingreso-pie { padding: 12px 20px 16px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ARMAZÓN — sidebar de marca + escenario claro
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#armazon {
+  display: none;
+  min-height: 100vh;
+  background: var(--papel);
+}
+#armazon.visible {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+}
+
+.escenario {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Header claro (breadcrumb + acciones) ───────────────────────────────── */
+
+.membrete {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--membrete);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linea);
+}
+
+.membrete .titulo {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--grafito);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.membrete .miga {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.membrete .miga b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.membrete .miga-sep {
+  color: var(--niebla-osc);
+  font-weight: 400;
+}
+.membrete .miga-suave {
+  color: var(--niebla);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.membrete-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+#menu { display: none; }
+
+.campana {
+  position: relative;
+  flex: none;
+  background: var(--nieve);
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  color: var(--grafito);
+  cursor: pointer;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-family: inherit;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.campana:hover {
+  border-color: var(--amarillo-f);
+  color: var(--tinta);
+  background: #fffdf0;
+}
+
+.campana .marca-avisos {
+  position: absolute;
+  top: -5px; right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--rojo-puro);
+  color: #fff;
+  font-family: var(--cifra);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+}
+.campana .marca-avisos:empty, .campana .marca-avisos[hidden] { display: none; }
+
+/* ── Sidebar de marca ───────────────────────────────────────────────────── */
+
+.riel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tinta-alta);
+  border-right: 1px solid #1c1c1c;
+}
+
+/* Cierre del menú en pantalla estrecha. Oculto en escritorio, donde el menú es fijo. */
+.cerrar-riel {
+  display: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  color: var(--nieve);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cerrar-riel:hover { background: rgba(255, 255, 255, .2); }
+.cerrar-riel:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+
+.riel-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid #1c2c48;
+}
+
+.riel .marca {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.riel .marca .sigla {
+  font-family: var(--rotulo);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  color: var(--amarillo);
+}
+
+.riel .marca .sufijo {
+  font-size: 10.5px;
+  color: #8794aa;
+  letter-spacing: .06em;
+}
+
+.riel .marca .logo {
+  height: 28px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+  display: block;
+}
+
+.riel-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px 18px;
+}
+
+.riel .grupo {
+  padding: 14px 12px 6px;
+  font-family: var(--rotulo);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #767065;
+}
+
+.riel-nav a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 2px;
+  color: #c4bfb4;
+  font-size: 13.5px;
+  border-radius: var(--radio-sm);
+  border-left: none;
+  text-decoration: none;
+  transition: background .12s ease, color .12s ease;
+}
+.riel-nav a:hover {
+  background: rgba(255, 255, 255, .06);
+  color: var(--nieve);
+  text-decoration: none;
+}
+.riel-nav a.activo {
+  background: rgba(255, 89, 153, .14);
+  color: var(--nieve);
+  box-shadow: inset 3px 0 0 var(--amarillo);
+  font-weight: 600;
+}
+.riel-nav a .conteo {
+  font-family: var(--cifra);
+  font-size: 11px;
+  color: var(--niebla-osc);
+  background: rgba(255, 255, 255, .06);
+  border-radius: 999px;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  text-align: center;
+}
+.riel-nav a .conteo:empty { display: none; }
+
+/* ── Matriz de accesos ───────────────────────────────────────────────────
+   La primera columna y la cabecera quedan fijas: con treinta aplicativos, al desplazarse a la
+   derecha se pierde de vista de qué cargo es la fila, y esa es la información sin la cual la
+   rejilla no se puede leer. */
+
+.envoltura-matriz {
+  overflow: auto;
+  max-height: 68vh;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--nieve);
+}
+
+table.matriz-accesos {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+table.matriz-accesos th,
+table.matriz-accesos td {
+  border-right: 1px solid var(--linea-sua);
+  border-bottom: 1px solid var(--linea-sua);
+  padding: 0;
+}
+
+table.matriz-accesos thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--arena);
+  vertical-align: bottom;
+  padding: 8px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  min-width: 96px;
+  max-width: 96px;
+}
+table.matriz-accesos thead th.critico { background: #f6e7ea; }
+table.matriz-accesos thead th .nombre-app {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+table.matriz-accesos th.esquina,
+table.matriz-accesos th.fila-cargo {
+  position: sticky;
+  left: 0;
+  background: var(--nieve);
+  z-index: 2;
+  text-align: left;
+  padding: 7px 10px;
+  min-width: 190px;
+  max-width: 190px;
+  font-weight: 600;
+  border-right: 2px solid var(--linea);
+}
+table.matriz-accesos th.esquina {
+  z-index: 4;
+  background: var(--arena);
+  vertical-align: bottom;
+}
+table.matriz-accesos th.fila-cargo .sub {
+  display: block;
+  font-weight: 400;
+  font-size: 10.5px;
+  color: var(--niebla);
+}
+
+.celda-acceso { background: var(--nieve); }
+.celda-acceso.vacia { background: #fbfaf8; }
+.celda-acceso.privilegiado { background: #fdf6e3; }
+
+.boton-celda {
+  width: 100%;
+  min-height: 36px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  color: var(--tinta);
+  padding: 6px 7px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.boton-celda:disabled { cursor: default; }
+.boton-celda:hover:not(:disabled) { background: var(--amarillo); color: var(--tinta); }
+.boton-celda:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: -2px;
+}
+.celda-acceso.vacia .boton-celda { color: var(--niebla); text-align: center; }
+.celda-acceso.privilegiado .boton-celda { font-weight: 600; }
+
+/* Campo que toma su valor de otro sitio: se ve editable pero no lo es */
+input.heredado,
+textarea.heredado {
+  background: var(--arena);
+  color: var(--niebla);
+}
+
+/* ── Marca de atraso en la lista de pendientes ───────────────────────────── */
+
+.atraso {
+  color: var(--rojo);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Rejilla de detalle, para los diálogos con muchos campos ────────────── */
+
+.rejilla-detalle {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px 18px;
+  margin-top: 16px;
+}
+.dato-detalle > div:nth-child(2) { font-size: 13.5px; }
+.dato-detalle .sub {
+  font-size: 11px;
+  color: var(--niebla);
+  margin-top: 1px;
+}
+
+/* ── Marca de perfil, en la leyenda y en las tablas ─────────────────────── */
+
+.leyenda-accesos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.perfil-marca {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--arena);
+  border: 1px solid var(--linea-sua);
+  white-space: nowrap;
+}
+.perfil-marca.privilegiado {
+  background: #fdf6e3;
+  border-color: var(--amarillo);
+  font-weight: 600;
+}
+.perfil-marca.vacia { color: var(--niebla); font-style: italic; }
+
+/* ── Enlace de aspecto discreto dentro de un texto ───────────────────────── */
+
+.enlace-suave {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--amarillo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.enlace-suave:hover { text-decoration-color: var(--tinta); }
+.enlace-suave:focus-visible {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ── Advertencia de salir sin guardar, en el pie del diálogo ─────────────── */
+
+.salir-sin-guardar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: space-between;
+}
+.salir-sin-guardar > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+/* ── Cuenta de la sesión, en el membrete ─────────────────────────────────
+   Vivía en el pie del menú lateral y ocupaba un tercio de su altura para mostrar el nombre y
+   el perfil, que no se consultan ni una vez por sesión. Aquí es un círculo con las iniciales
+   que despliega lo demás al pulsarlo: la información sigue accesible y deja de competir por
+   el espacio con las secciones, que sí se usan todo el tiempo. */
+
+.cuenta { position: relative; }
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--amarillo);
+  color: var(--tinta);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  flex: none;
+}
+
+.avatar-boton {
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  transition: box-shadow .12s ease, border-color .12s ease;
+}
+.avatar-boton:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, .18); }
+.avatar-boton:focus-visible {
+  outline: none;
+  border-color: var(--nieve);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .3);
+}
+.avatar-boton[aria-expanded="true"] {
+  border-color: var(--nieve);
+}
+
+.cuenta-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 60;
+  min-width: 236px;
+  background: var(--nieve);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: 0 12px 34px rgba(11, 11, 13, .22);
+  overflow: hidden;
+}
+
+.cuenta-cabecera {
+  padding: 11px 14px;
+  background: var(--arena);
+  border-bottom: 1px solid var(--linea-sua);
+}
+.cuenta-cabecera .nombre {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta);
+  line-height: 1.3;
+}
+.cuenta-cabecera .rol {
+  font-size: 11px;
+  color: var(--niebla);
+  margin-top: 1px;
+}
+
+.cuenta-opcion {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  text-decoration: none;
+  cursor: pointer;
+  border-top: 1px solid var(--linea-sua);
+}
+.cuenta-opcion:first-of-type { border-top: none; }
+.cuenta-opcion:hover,
+.cuenta-opcion:focus-visible {
+  background: var(--arena);
+  outline: none;
+}
+.cuenta-opcion .cuenta-apunte {
+  display: block;
+  font-size: 11px;
+  color: var(--niebla);
+  margin-top: 1px;
+}
+.cuenta-opcion.peligrosa { color: var(--rojo); font-weight: 600; }
+.cuenta-opcion.peligrosa:hover { background: #fdeff2; }
+
+@media (max-width: 640px) {
+  /* En pantalla estrecha el menú se ancla al borde para no salirse */
+  .cuenta-menu { right: -6px; min-width: 210px; }
+}
+
+/* ── Lienzo ─────────────────────────────────────────────────────────────── */
+
+.lienzo {
+  flex: 1;
+  padding: 24px 28px 64px;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.encabezado-vista {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: none;
+}
+.encabezado-vista h1 {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -.03em;
+}
+.encabezado-vista .apunte {
+  margin: 6px 0 0;
+  color: var(--grafito);
+  font-size: 13.5px;
+  max-width: 68ch;
+}
+.acciones-vista { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PIEZAS
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Manual pág. 10: «Card por defecto: blanca, radio 20, sombra md, sin borde.»
+   El borde se quita a propósito: la separación la da la sombra, no una línea. */
+.tarjeta {
+  background: var(--nieve);
+  border: none;
+  border-radius: var(--radio);
+  margin-bottom: 18px;
+  box-shadow: var(--sombra);
+}
+.tarjeta > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--linea-sua);
+}
+.tarjeta > header h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+.tarjeta > .contenido { padding: 18px; }
+.tarjeta > .contenido.ajustado { padding: 0; }
+
+.rejilla { display: grid; gap: 18px; }
+.rejilla.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rejilla.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rejilla.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rejilla.mapa { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+
+/* ── Cifras destacadas ──────────────────────────────────────────────────── */
+
+.cifrero {
+  background: var(--nieve);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 16px 17px;
+  box-shadow: var(--sombra);
+}
+.cifrero .valor {
+  font-family: var(--cifra);
+  font-variant-numeric: tabular-nums;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.cifrero .etiqueta { margin-top: 4px; }
+/* Pie de la cifra: texto auxiliar. No debe heredar el estilo de los toasts
+   (.pila-notas .nota), que usan la misma clase «nota» con fondo oscuro. */
+.cifrero .nota {
+  margin-top: 8px;
+  padding: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--niebla);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  animation: none;
+  border-radius: 0;
+}
+.cifrero.alerta { border-left: 3px solid var(--rojo); }
+.cifrero.aviso  { border-left: 3px solid var(--ambar); }
+.cifrero.calma  { border-left: 3px solid var(--verde); }
+
+/* ── Tablas ─────────────────────────────────────────────────────────────── */
+
+.tabla-marco { overflow-x: auto; }
+
+table.cuadro {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.cuadro th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  padding: 11px 14px;
+  background: #f7f6f3;
+  border-bottom: 1px solid var(--linea);
+  font-family: var(--rotulo);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--grafito);
+  white-space: nowrap;
+}
+table.cuadro td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--linea-sua);
+  vertical-align: top;
+}
+table.cuadro tbody tr:hover { background: #fafaf8; }
+table.cuadro tbody tr.pulsable { cursor: pointer; }
+table.cuadro td.derecha, table.cuadro th.derecha { text-align: right; }
+table.cuadro td.centro, table.cuadro th.centro { text-align: center; }
+table.cuadro td .sub { display: block; color: var(--niebla); font-size: 11.5px; }
+
+.vacio {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--grafito);
+  max-width: 420px;
+  margin: 48px auto 0;
+}
+
+/* Mundi, el globo con lentes (pág. 12). Ilustración sobre color plano, nunca suelta:
+   acompaña al vacío inicial de una pantalla, donde todavía no hay nada que mirar. */
+.vacio-mascota {
+  width: 164px;
+  height: 164px;
+  margin: 0 auto 22px;
+  border-radius: var(--radio-xl);
+  background: var(--arena);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.vacio-mascota img {
+  width: 82%;
+  height: auto;
+  display: block;
+}
+.vacio .titular {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tinta);
+  margin-bottom: 8px;
+  letter-spacing: -.01em;
+}
+.vacio .apunte {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--niebla);
+}
+.vacio .cta {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vacio-icono {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+  border-radius: var(--radio-md);
+  display: grid;
+  place-items: center;
+  background: var(--arena);
+  color: var(--arena-txt);
+  border: 1px solid var(--arena-lin);
+}
+.vacio-icono.tono-llave,
+.vacio-icono.tono-candado {
+  background: var(--ambar-f);
+  color: var(--ambar);
+  border-color: #ecd7a8;
+}
+.vacio-icono.tono-aviso {
+  background: var(--arena);
+  color: var(--arena-txt);
+  border-color: var(--arena-lin);
+}
+
+/* Empty de acción obligatoria: más presencia en el lienzo */
+.vacio.clave-pendiente {
+  margin-top: 72px;
+  padding: 40px 28px;
+  background: var(--nieve);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+.vacio.clave-pendiente .titular { font-size: 18px; }
+.vacio.clave-pendiente .apunte { max-width: 32ch; margin-left: auto; margin-right: auto; }
+
+/* ── Distintivos de estado ──────────────────────────────────────────────── */
+
+.chip {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: var(--pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.chip.bajo,     .chip.verde,  .chip.aceptable {
+  background: var(--verde-f); color: var(--verde); border-color: #c4ddcf;
+}
+.chip.moderado, .chip.ambar,  .chip.monitoreo {
+  background: var(--ambar-f); color: var(--ambar); border-color: #ecd7a8;
+}
+.chip.alto,     .chip.rojo {
+  background: var(--rojo-f);  color: var(--rojo);  border-color: #f5c3d0;
+}
+.chip.muyalto,  .chip.inaceptable, .chip.critica {
+  background: var(--granate-f); color: var(--granate); border-color: #eeb3c1;
+}
+.chip.neutro {
+  background: #f0efec; color: var(--grafito); border-color: var(--linea);
+}
+/* Etiqueta institucional neutra: tipo de riesgo, acción de auditoría, rol.
+   No es un estado, así que no usa los colores del semáforo. */
+.chip.marca {
+  background: var(--arena); color: var(--arena-txt); border-color: var(--arena-lin);
+}
+
+/* ── Botones ────────────────────────────────────────────────────────────── */
+
+/* «Pills para todo lo que se toca» (pág. 10). El press de 0.97 y los 120 ms de
+   micro-feedback salen de la misma página; el hover sube el brillo en lugar de
+   oscurecer, que es lo que pide el manual. */
+.boton {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--pill);
+  border: 1px solid var(--linea);
+  background: var(--nieve);
+  color: var(--tinta);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s ease, border-color .12s ease, box-shadow .12s ease,
+              transform .12s ease, filter .12s ease;
+}
+.boton:hover { border-color: var(--niebla); background: #fbfbfc; }
+.boton:active:not(:disabled) { transform: scale(.97); }
+/* El primario del producto es la tinta, como el «Enviar dinero» de la pág. 13.
+   El rosa queda para la acción de marca, que no debe competir con cada guardar. */
+.boton.principal {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: none;
+}
+.boton.principal:hover { filter: brightness(1.28); }
+/* La acción de marca: rosa con tinta encima, como dice el manual. */
+.boton.marca {
+  background: var(--amarillo);
+  border-color: var(--amarillo);
+  color: var(--tinta);
+  font-weight: 700;
+}
+.boton.marca:hover { filter: brightness(1.08); }
+/* El degradado firma, a 105° con los dos stops exactos y sin stops intermedios. */
+.boton.degradado {
+  background: linear-gradient(105deg, #ff2a9c 0%, #ff8f15 100%);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+.boton.degradado:hover { filter: brightness(1.08); }
+.boton.peligro { color: var(--rojo); border-color: #ffc2cd; }
+.boton.peligro:hover { background: var(--rojo-f); }
+.boton.menudo { padding: 5px 12px; font-size: 12px; border-radius: var(--pill); }
+.boton.ancho { width: 100%; padding: 10px; }
+.boton:disabled { opacity: .5; cursor: not-allowed; }
+a.boton.deshabilitado { opacity: .45; pointer-events: none; }
+
+/* ── Formularios ────────────────────────────────────────────────────────── */
+
+.campo { margin-bottom: 14px; }
+.campo > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--grafito);
+}
+.campo .ayuda { margin-top: 4px; font-size: 11.5px; color: var(--niebla); }
+
+input[type=text], input[type=password], input[type=number], input[type=date],
+input[type=email], select, textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13.5px;
+  padding: 9px 13px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-sm);
+  background: var(--nieve);
+  color: var(--tinta);
+}
+input[type=number] { font-family: var(--cifra); }
+textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
+
+/* El padding genérico de arriba no debe tapar el hueco del icono en el login */
+.campo-icono input[type=text],
+.campo-icono input[type=password] {
+  padding: 10px 44px 10px 44px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--amarillo);
+  box-shadow: 0 0 0 3px var(--rosa-foco);
+}
+
+.fila { display: grid; gap: 14px; }
+.fila.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fila.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.filtros {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: var(--nieve);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+.filtros .campo { margin: 0; min-width: 132px; }
+
+.aviso-forma {
+  padding: 10px 12px;
+  border-radius: var(--radio);
+  font-size: 12.5px;
+  margin-bottom: 14px;
+  border: 1px solid transparent;
+}
+.aviso-forma.error { background: var(--rojo-f); color: var(--rojo); border-color: #f5c3d0; }
+.aviso-forma.alerta { background: var(--ambar-f); color: var(--ambar); border-color: #ecd7a8; }
+/* Informativo: arena desaturada con filete gris. Deliberadamente sin amarillo ni rojo,
+   para no confundirlo con el relleno de un estado. */
+.aviso-forma.dato {
+  background: var(--arena);
+  color: var(--grafito);
+  border-color: var(--arena-lin);
+  border-left: 3px solid var(--grafito);
+}
+.aviso-forma ul { margin: 6px 0 0; padding-left: 18px; }
+.aviso-forma.error ul { margin-top: 8px; }
+.aviso-forma.error li { margin: 3px 0; }
+
+/* Checklist de política de contraseña en el diálogo de cambio */
+.requisitos-clave-caja {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  background: var(--arena);
+  border: 1px solid var(--arena-lin);
+  border-radius: var(--radio);
+}
+.requisitos-clave-caja .rotulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--grafito);
+  margin-bottom: 8px;
+}
+.requisitos-clave {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.requisitos-clave li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--niebla);
+  line-height: 1.35;
+}
+.requisitos-clave li .marca {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--linea);
+  background: var(--nieve);
+  position: relative;
+}
+.requisitos-clave li.ok { color: var(--verde); }
+.requisitos-clave li.ok .marca {
+  border-color: var(--verde);
+  background: var(--verde);
+}
+.requisitos-clave li.ok .marca::after {
+  content: '';
+  position: absolute;
+  left: 3.5px;
+  top: 1px;
+  width: 4px;
+  height: 7px;
+  border: solid var(--nieve);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.requisitos-clave li.falla { color: var(--rojo); }
+.requisitos-clave li.falla .marca {
+  border-color: var(--rojo);
+  background: var(--rojo-f);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MAPA DE CALOR — el elemento distintivo
+   Los ejes muestran los factores reales de la escala (32/16/4/2/1 y 1/5/10/15/26)
+   para que la aritmética de la escala quede a la vista.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.mapa {
+  display: grid;
+  grid-template-columns: 92px repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.mapa .eje-y, .mapa .eje-x {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: var(--grafito);
+}
+.mapa .eje-y { align-items: flex-end; text-align: right; }
+.mapa .eje-x { align-items: center; text-align: center; }
+.mapa .eje-y .factor, .mapa .eje-x .factor {
+  font-family: var(--cifra);
+  font-size: 12.5px;
+  color: var(--tinta);
+}
+.mapa .eje-y .nivel, .mapa .eje-x .nivel { font-size: 10.5px; color: var(--niebla); }
+.mapa .esquina { display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px; }
+
+.mapa .celda {
+  position: relative;
+  min-height: 74px;
+  padding: 5px 6px 6px;
+  border: 1px solid var(--linea-sua);
+  border-radius: 2px;
+  background: #fbfaf8;
+  animation: aparece .3s ease-out both;
+}
+.mapa .celda.n-bajo     { background: var(--verde-f);   border-color: #c4ddcf; }
+.mapa .celda.n-moderado { background: var(--ambar-f);   border-color: #ecd7a8; }
+.mapa .celda.n-alto     { background: var(--rojo-f);    border-color: #f5c3d0; }
+.mapa .celda.n-muyalto  { background: var(--granate-f); border-color: #eeb3c1; }
+
+.mapa .celda .score {
+  position: absolute;
+  top: 4px; right: 6px;
+  font-size: 10.5px;
+  color: var(--niebla);
+}
+.mapa .celda .fichas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 15px; }
+
+.mapa .ficha {
+  font-family: var(--cifra);
+  font-size: 10.5px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .82);
+  border: 1px solid rgba(11, 11, 13, .18);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.mapa .ficha:hover { background: var(--tinta); color: var(--amarillo); }
+
+@keyframes aparece {
+  from { opacity: 0; transform: scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Barras de reparto ──────────────────────────────────────────────────── */
+
+.reparto { display: grid; gap: 9px; }
+.reparto .linea { display: grid; grid-template-columns: 128px 1fr 46px; gap: 10px; align-items: center; }
+.reparto .barra { height: 8px; border-radius: 2px; background: var(--linea-sua); overflow: hidden; }
+.reparto .barra span { display: block; height: 100%; background: var(--grafito); }
+.reparto .barra span.bajo { background: var(--verde); }
+.reparto .barra span.moderado { background: var(--ambar); }
+.reparto .barra span.alto { background: var(--rojo); }
+.reparto .barra span.muyalto { background: var(--granate); }
+.reparto .total { text-align: right; }
+
+/* ── Progreso de un plan ────────────────────────────────────────────────── */
+
+.progreso {
+  height: 6px;
+  min-width: 72px;
+  border-radius: 2px;
+  background: var(--linea-sua);
+  overflow: hidden;
+}
+.progreso span { display: block; height: 100%; background: var(--grafito); }
+.progreso.vencido span { background: var(--rojo); }
+.progreso.listo span { background: var(--verde); }
+
+/* ── Serie de un indicador ──────────────────────────────────────────────── */
+
+.serie { display: flex; align-items: flex-end; gap: 3px; height: 88px; padding-top: 8px; }
+.serie .punto { flex: 1; min-width: 6px; display: flex; flex-direction: column; justify-content: flex-end; }
+.serie .punto i { display: block; border-radius: 1px 1px 0 0; min-height: 2px; }
+.serie .punto.verde i { background: var(--verde); }
+.serie .punto.ambar i { background: var(--ambar); }
+.serie .punto.rojo  i { background: var(--rojo); }
+.serie-pie { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; color: var(--niebla); }
+
+/* ── Bandeja de avisos ──────────────────────────────────────────────────── */
+
+.cajon {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 400px;
+  max-width: 92vw;
+  z-index: 45;
+  background: var(--nieve);
+  border-left: 1px solid var(--linea);
+  box-shadow: var(--sombra-alta);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .2s ease-out;
+}
+.cajon.abierto { transform: none; }
+.cajon > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--linea);
+}
+.cajon > header h2 { margin: 0; font-size: 15px; }
+.cajon-acciones { display: flex; gap: 8px; align-items: center; }
+.cajon .lista { flex: 1; overflow-y: auto; }
+
+.aviso {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--linea-sua);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+.aviso:hover { background: #fafaf8; }
+.aviso.sin-leer { background: #fdfcfa; }
+.aviso.sin-leer .asunto::before {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--amarillo);
+  vertical-align: middle;
+}
+.aviso.critica { border-left-color: var(--rojo); }
+.aviso.advertencia { border-left-color: var(--ambar); }
+.aviso.informativa { border-left-color: var(--grafito); }
+.aviso .asunto { font-size: 13px; font-weight: 600; }
+.aviso .detalle { margin-top: 3px; font-size: 12.5px; color: var(--grafito); }
+.aviso .cuando { margin-top: 5px; font-size: 11px; color: var(--niebla); }
+
+/* ── Diálogos ───────────────────────────────────────────────────────────── */
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 11, 13, .52);
+  display: grid;
+  place-items: start center;
+  padding: 40px 18px;
+  overflow-y: auto;
+}
+.dialogo {
+  width: 100%;
+  max-width: 660px;
+  background: var(--nieve);
+  border-radius: calc(var(--radio) + 2px);
+  box-shadow: var(--sombra-alta);
+  border: 1px solid var(--linea);
+}
+.dialogo.ancho { max-width: 900px; }
+.dialogo > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--linea);
+}
+.dialogo > header h2 { margin: 0; font-size: 16px; }
+.dialogo > .contenido { padding: 18px; }
+.dialogo > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--linea);
+  background: #fbfaf8;
+}
+.cerrar {
+  background: none;
+  border: 0;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--niebla);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.cerrar:hover { color: var(--tinta); }
+
+/* ── Avisos flotantes ───────────────────────────────────────────────────── */
+
+.pila-notas {
+  position: fixed;
+  bottom: 18px; right: 18px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 380px;
+}
+/* Solo los toasts de la pila: si se deja como «.nota» a secas, pinta también
+   el pie de los cifreros del tablero con fondo negro e ilegible. */
+.pila-notas .nota {
+  padding: 11px 14px;
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: #efece5;
+  font-size: 13px;
+  box-shadow: 0 10px 26px rgba(11, 11, 13, .28);
+  border-left: 3px solid var(--niebla);
+  animation: entra .16s ease-out;
+}
+.pila-notas .nota.hecho { border-left-color: var(--verde); }
+.pila-notas .nota.falla { border-left-color: var(--rojo); }
+.pila-notas .nota.ojo   { border-left-color: var(--ambar); }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+/* ── Pestañas ───────────────────────────────────────────────────────────── */
+
+.pestanas {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--linea);
+  margin-bottom: 18px;
+  overflow-x: auto;
+  padding: 0 2px;
+}
+.pestanas button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--niebla);
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: var(--radio-sm) var(--radio-sm) 0 0;
+  transition: color .12s ease, background .12s ease;
+}
+.pestanas button:hover { color: var(--tinta); background: rgba(11, 11, 13, .03); }
+.pestanas button.activa {
+  color: var(--tinta);
+  border-bottom-color: var(--amarillo);
+  font-weight: 600;
+}
+
+/* ── Cifra del tablero que lleva a su detalle ────────────────────────────── */
+
+a.cifrero {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+a.cifrero:hover,
+a.cifrero:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(11, 11, 13, .10);
+}
+a.cifrero:focus-visible {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 2px;
+}
+.cifrero-ir {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--niebla);
+  letter-spacing: .02em;
+}
+a.cifrero:hover .cifrero-ir,
+a.cifrero:focus-visible .cifrero-ir {
+  color: var(--tinta);
+}
+
+/* ── Aviso de listado acotado por un filtro de la dirección ──────────────── */
+
+.aviso-filtro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  margin-bottom: 14px;
+  background: var(--arena);
+  border: 1px solid var(--linea-sua);
+  border-radius: var(--radio);
+  font-size: 13px;
+}
+
+/* ── Pantalla de apariencia ─────────────────────────────────────────────── */
+
+.apariencia { display: grid; gap: 8px; }
+.fila-apariencia {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--linea-sua);
+  border-radius: var(--radio);
+  background: #fbfaf8;
+}
+@media (max-width: 860px) {
+  .fila-apariencia { grid-template-columns: 1fr; }
+}
+.selector-color {
+  width: 46px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: none;
+  cursor: pointer;
+}
+
+/* ── Logotipo del riel, cuando la entidad carga uno ─────────────────────── */
+
+.riel .marca .logo {
+  height: 28px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+  display: block;
+}
+
+/* ── Casillas de selección múltiple ─────────────────────────────────────── */
+
+.casillas {
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: #fbfaf8;
+}
+.casilla {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px;
+  align-items: start;
+  font-size: 13px;
+  cursor: pointer;
+}
+.casilla:hover { color: var(--tinta); }
+.casilla input { margin-top: 3px; }
+
+/* ── Constructor de roles: una fila por pantalla ─────────────────────────── */
+
+.pantallas-rol {
+  display: grid;
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+.fila-pantalla {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 11px;
+  border: 1px solid var(--linea-sua);
+  border-radius: var(--radio);
+  background: #fbfaf8;
+}
+@media (max-width: 860px) {
+  .fila-pantalla { grid-template-columns: 1fr; }
+}
+
+/* ── Medidor de consumo, con la marca del límite intermedio ─────────────── */
+
+.medidor {
+  position: relative;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--linea-sua);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+.medidor .relleno { display: block; height: 100%; background: var(--grafito); }
+.medidor .relleno.bajo     { background: var(--verde); }
+.medidor .relleno.moderado { background: var(--ambar); }
+.medidor .relleno.alto     { background: var(--rojo); }
+.medidor .relleno.muyalto  { background: var(--granate); }
+.medidor .marca {
+  position: absolute;
+  top: -2px; bottom: -2px;
+  width: 2px;
+  background: var(--tinta);
+  opacity: .65;
+}
+.medidor-pie {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--cifra);
+  font-size: 10.5px;
+  color: var(--niebla);
+}
+
+/* ── Tarjetas de opción, para decisiones de calibración ─────────────────── */
+
+.opcion {
+  padding: 13px 15px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--nieve);
+  cursor: pointer;
+}
+.opcion:hover { border-color: var(--niebla); }
+.opcion.elegida {
+  border-color: var(--amarillo);
+  box-shadow: inset 3px 0 0 var(--amarillo);
+  background: #fffdf6;
+}
+.opcion .titulo-opcion { font-size: 14px; font-weight: 600; }
+
+input[type=range] { accent-color: var(--amarillo-f); }
+input[type=checkbox] { accent-color: var(--amarillo-f); margin-top: 2px; }
+
+/* ── Listas de definición ───────────────────────────────────────────────── */
+
+.fichero { display: grid; grid-template-columns: minmax(140px, auto) 1fr; gap: 7px 16px; font-size: 13px; }
+.fichero dt { color: var(--grafito); font-size: 12.5px; }
+.fichero dd { margin: 0; }
+
+.cargando { padding: 30px; text-align: center; color: var(--niebla); font-size: 13px; }
+
+/* ── Evaluación de un control ───────────────────────────────────────────── */
+
+.variables { display: grid; gap: 10px; }
+.variable {
+  display: grid;
+  grid-template-columns: 1fr 62px 148px 58px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--linea-sua);
+  border-radius: var(--radio);
+  background: #fbfaf8;
+}
+.variable .nombre { font-size: 13px; }
+.variable .peso { font-family: var(--cifra); font-size: 12px; color: var(--niebla); text-align: right; }
+.variable select { padding: 5px 8px; font-size: 12.5px; }
+.variable .aporte { font-family: var(--cifra); font-size: 12.5px; text-align: right; color: var(--grafito); }
+
+.totalizador {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--arena);
+}
+.totalizador div { text-align: center; }
+.totalizador .valor { font-family: var(--cifra); font-size: 20px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ADAPTACIÓN
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1180px) {
+  .rejilla.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rejilla.mapa, .rejilla.c3 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  :root { --rail: 0px; }
+  #armazon.visible {
+    grid-template-columns: 1fr;
+  }
+  .riel {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    z-index: 50;
+    transform: translateX(-105%);
+    transition: transform .2s ease-out;
+    box-shadow: var(--sombra-alta);
+  }
+  .riel.abierto { transform: none; }
+  .cerrar-riel { display: grid; }
+  .velo-riel {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(11, 11, 13, .42);
+  }
+  .lienzo { padding: 18px 14px 60px; }
+  .rejilla.c2, .fila.c2, .fila.c3 { grid-template-columns: 1fr; }
+  .mapa { grid-template-columns: 62px repeat(5, minmax(0, 1fr)); font-size: 10px; }
+  .mapa .celda { min-height: 58px; }
+  .variable { grid-template-columns: 1fr 108px; }
+  .variable .peso, .variable .aporte { display: none; }
+  #menu { display: inline-flex; }
+  .membrete { padding: 0 12px; gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  .membrete, .riel, .cajon, .pila-notas, .acciones-vista, .filtros { display: none !important; }
+  #armazon.visible { display: block; }
+  .escenario { display: block; }
+  .lienzo { margin: 0; padding: 0; max-width: none; }
+  .tarjeta { break-inside: avoid; border-color: #bbb; box-shadow: none; }
+  body { background: #fff; }
+}
+
+
+/* Versión en ejecución, en la barra lateral */
+.version-sistema {
+  display: block;
+  padding: 2px 14px 0;
+  font-family: var(--cifra, monospace);
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: #6f6a61;
+}
+
+/* ── Paginación de tablas ────────────────────────────────────────────────── */
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 11px 2px 2px;
+}
+.paginacion-tamano { display: flex; align-items: center; gap: 8px; }
+.paginacion-numero { width: 92px; }
+.paginacion-cuenta {
+  font-family: var(--cifra, monospace);
+  font-size: 12px;
+  color: var(--niebla, #746f66);
+  white-space: nowrap;
+}
+.paginacion-pasos { display: flex; align-items: center; gap: 10px; }
+.paginacion-pasos .ayuda { white-space: nowrap; }
+
+/* En pantalla estrecha las tres partes se apilan y quedan centradas: en un teléfono,
+   repartidas a los extremos, el conteo acaba solo en medio de la nada. */
+@media (max-width: 640px) {
+  .paginacion { justify-content: center; }
+}
+
+/* La barra de búsqueda deja de ser una sola caja: lleva los filtros de la pantalla al lado.
+
+   Los desplegables del sistema son de ancho completo por omisión —lo correcto dentro de un
+   formulario— y acá eso los apilaba uno por línea, que es justo la barra fea que había que
+   evitar. En la barra van a su ancho natural y envuelven solo si no caben. */
+.barra-busqueda {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  align-items: center;
+}
+.barra-busqueda select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 220px;
+  padding: 5px 26px 5px 10px;
+  font-size: 12.5px;
+}
+/* Un filtro activo se distingue del que está en «todos»: sin esto, con cinco desplegables
+   iguales nadie sabe cuáles están recortando la lista. */
+.barra-busqueda select:not([data-vacio]) {
+  border-color: var(--tinta, #0b0b0d);
+  font-weight: 600;
+}
+.barra-busqueda input[type="search"] {
+  flex: 1 1 200px;
+  min-width: 180px;
+  max-width: 320px;
+}
+.barra-busqueda .paginacion-cuenta { margin-left: auto; }
+
+/* Una columna de texto que necesita respirar: sin esto el navegador la estrangula al mínimo
+   para dar sitio a las ocho columnas de cifras, y el nombre baja partido palabra a palabra. */
+.cuadro th.ancho, .cuadro td.ancho { min-width: 260px; }
+
+/* ── Tablero de proyectos ──────────────────────────────────────────────────
+   Columnas por estado, en el orden del ciclo de vida. La pregunta que se le hace a una
+   cartera es «¿dónde está atascado esto?», y eso se responde mirando dónde se acumulan
+   las tarjetas; por eso el tablero y no una lista ordenada por código.
+
+   Las columnas no se tiñen de color: el color en este sistema significa nivel de riesgo, y
+   pintar «En pausa» de ámbar diría que estar en pausa es un riesgo moderado. La columna se
+   distingue por un filete superior y por su cuenta, que es suficiente. */
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.kanban-columna {
+  background: var(--papel);
+  border-radius: var(--radio);
+  padding: 12px 10px 14px;
+  min-width: 210px;
+  border-top: 3px solid var(--linea);
+}
+.kanban-columna.tono-curso  { border-top-color: var(--tinta); }
+.kanban-columna.tono-pausa  { border-top-color: var(--niebla); }
+.kanban-columna.tono-cierre { border-top-color: var(--verde); }
+.kanban-columna.tono-baja   { border-top-color: var(--linea); opacity: .82; }
+
+.kanban-columna > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 10px;
+}
+.kanban-cuenta {
+  font-family: var(--cifra);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--grafito);
+}
+
+.kanban-pila { display: flex; flex-direction: column; gap: 10px; }
+.kanban-nada { margin: 6px 4px; color: var(--niebla); font-size: 13px; text-align: center; }
+
+.kanban-ficha {
+  background: var(--nieve);
+  border-radius: var(--radio-md);
+  padding: 12px 13px;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.kanban-ficha:hover { box-shadow: var(--sombra-alta); }
+.kanban-ficha:active { transform: scale(.97); }
+.kanban-ficha:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+/* El filete rosa marca lo que se pasó de fecha. Es el único sitio del tablero donde
+   aparece un color de marca, y por eso se lee de inmediato. */
+.kanban-ficha.vencida { box-shadow: inset 3px 0 0 var(--rojo-puro), var(--sombra); }
+
+.kanban-ficha-alto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.kanban-ficha h3 {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+
+.kanban-avance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.kanban-avance > :first-child { flex: 1; }
+.kanban-avance .cifra { font-size: 12px; font-weight: 700; }
+
+.kanban-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11.5px;
+  color: var(--niebla);
+}
+.kanban-alerta { color: var(--rojo); font-weight: 600; }
+.kanban-fecha { margin-top: 5px; font-size: 11.5px; color: var(--niebla); }
+.kanban-fecha.alerta { color: var(--rojo); font-weight: 600; }
+.kanban-quien {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--linea-sua);
+  font-size: 11.5px;
+  color: var(--grafito);
+}
+
+@media (max-width: 1100px) {
+  .kanban { grid-template-columns: repeat(5, minmax(200px, 220px)); }
+}
+.kanban-sincartera {
+  margin-bottom: 9px;
+  font-size: 11.5px;
+  color: var(--niebla);
+  font-style: italic;
+}
+
+/* Arrastre de fichas en el tablero. El cursor sólo cambia cuando la persona puede mover algo:
+   ofrecer el gesto a quien no tiene permiso es prometer lo que el servidor va a rechazar. */
+.kanban-ficha.movible { cursor: grab; }
+.kanban-ficha.movible:active { cursor: grabbing; }
+.kanban-ficha.arrastrando { opacity: .45; }
+/* La columna que va a recibir se marca con el rosa de marca, que en el tablero no significa
+   ninguna otra cosa: el semáforo de riesgo no lo usa. */
+.kanban-columna.recibiendo {
+  background: var(--arena);
+  outline: 2px dashed var(--amarillo);
+  outline-offset: -3px;
+}
+
+/* Lista de casillas con buscador. Sustituye al <select multiple>, cuyo «mantén pulsado Ctrl»
+   casi nadie descubre y donde un clic desafortunado borra toda la selección sin avisar. */
+.lista-casillas {
+  max-height: 232px;
+  overflow-y: auto;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-sm2);
+  background: var(--nieve);
+  margin-top: 8px;
+}
+.opcion-casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--linea-sua);
+}
+.opcion-casilla:last-child { border-bottom: none; }
+.opcion-casilla:hover { background: var(--papel); }
+.opcion-casilla input { margin-top: 2px; flex: none; accent-color: var(--amarillo); }
+.opcion-casilla .sub { display: block; margin-top: 2px; }
+
+.fila-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Cabecera ordenable. El control es un botón de verdad y no un th con onclick: así se alcanza
+   con teclado y el lector de pantalla anuncia que se puede pulsar. */
+.cuadro th.ordenable { padding: 0; }
+.cuadro th.ordenable .orden-boton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  border-radius: var(--radio-xs);
+}
+.cuadro th.ordenable .orden-boton:hover { background: var(--linea-sua); }
+.cuadro th.ordenable .orden-boton:focus-visible {
+  outline: 2px solid var(--amarillo);
+  outline-offset: -2px;
+}
+.cuadro th.derecha .orden-boton { justify-content: flex-end; }
+.cuadro th.ordenada { color: var(--tinta); }
+/* La marca ocupa su sitio aunque esté vacía: si no, la cabecera se movería al ordenar y la
+   columna de al lado parecería otra. */
+.orden-marca {
+  display: inline-block;
+  min-width: .8em;
+  font-size: 11px;
+  color: var(--amarillo-f);
+}
+
+/* Distintivo de campo obligatorio. Va en el rosa de marca sobre su tinte, que en un formulario
+   no significa ninguna otra cosa: los estados del semáforo no usan el rosa. */
+.campo > label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.marca-obligatorio {
+  font-family: var(--rotulo);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  background: #ffe0ec;            /* Pink 100 del manual */
+  border-radius: var(--pill);
+  padding: 2px 8px;
+  flex: none;
+}
+
+/* Aviso de que una vista llegó acotada desde el tablero. Lleva siempre la salida a la vista
+   completa: sin ella, quien llega por una cifra cree que eso es todo lo que hay. */
+.aviso-filtro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--arena);
+  border: 1px solid var(--arena-lin);
+  color: var(--arena-txt);
+  border-radius: var(--radio-md);
+  padding: 9px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+/* ── Tareas ────────────────────────────────────────────────────────────────
+   Marcar una tarea es el gesto más frecuente del módulo, así que la casilla está a la vista y
+   no detrás de un diálogo: si marcar cuesta, la gente deja de hacerlo y el avance del plan
+   vuelve a ser una cifra tecleada de memoria. */
+.tareas-alto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.lista-tareas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-sm2);
+  background: var(--nieve);
+}
+.tarea {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--linea-sua);
+}
+.tarea:last-child { border-bottom: none; }
+.tarea > input[type="checkbox"] { margin-top: 3px; flex: none; accent-color: var(--amarillo); }
+.tarea-cuerpo { flex: 1; min-width: 0; }
+.tarea-titulo { font-size: 13.5px; line-height: 1.4; }
+.tarea-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--niebla);
+  align-items: center;
+}
+.tarea-datos .alerta { color: var(--rojo); font-weight: 600; }
+/* Lo resuelto se atenúa pero NO se tacha: el tachado dice «esto ya no importa», y una tarea
+   hecha es precisamente lo que sustenta el avance del plan. */
+.tarea.resuelta .tarea-titulo { color: var(--niebla); }
+.tarea.vencida { box-shadow: inset 3px 0 0 var(--rojo-puro); }
+.tarea-acciones { display: flex; gap: 4px; flex: none; }
+
+.opcion-casilla.sencilla { border: none; padding: 0; background: none; }
+.opcion-casilla.sencilla:hover { background: none; }
+
+/* Cada mascota sobre su tinte del manual: Mundi sobre el azul, Remi sobre el amarillo, que es
+   como aparecen en la pág. 12. Nunca sobre el rosa: el rosa es lo accionable. */
+.vacio-mascota.tono-mundi { background: var(--arena); }
+.vacio-mascota.tono-remi { background: #fff2cf; }
+
+/* Barra de filtros de una pantalla de listado. Los alternadores muestran su estado con el
+   relleno, no con un icono: hay que poder ver de un vistazo qué filtros están puestos. */
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.barra-filtros input { max-width: 280px; }
+.boton.activo {
+  background: var(--amarillo);
+  border-color: var(--amarillo);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+/* ── Mascotas en el producto ───────────────────────────────────────────────
+   El manual las quiere sobre color plano y nunca compitiendo con el contenido. En pantallas
+   de trabajo que se miran horas, una ilustración al lado de un dato es ruido; por eso van
+   donde el contenido ya terminó —el pie— o donde la pantalla habla de la persona y no del
+   riesgo —«Mi cuenta»—. */
+
+.encabezado-vista.con-mascota {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.mascota-encabezado {
+  width: 190px;
+  max-width: 34%;
+  height: auto;
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pie-lienzo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 26px 32px 34px;
+  opacity: .5;                  /* presente, no protagonista */
+  pointer-events: none;
+  user-select: none;
+}
+/* A 40 px la ilustración se volvía una mancha: el contorno grueso del manual necesita tamaño
+   para leerse. Antes de encogerla más, se quita. */
+.pie-mascota { width: 66px; height: auto; }
+.pie-firma {
+  font-family: var(--rotulo);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--niebla);
+}
+
+@media (max-width: 720px) {
+  /* En pantalla estrecha la ilustración se lleva el espacio del titular, que es lo que hay
+     que leer. */
+  .encabezado-vista.con-mascota .mascota-encabezado { display: none; }
+}
+
+/* Remi al fondo del menú. Se apoya en el borde inferior, recortado por el propio riel, como
+   si asomara: es el único sitio del cromado donde cabe una ilustración sin quitarle espacio a
+   un enlace. En pantallas bajas se oculta antes de robarle sitio a la navegación. */
+.riel-pie {
+  margin-top: auto;
+  padding: 0 8px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  flex: none;
+}
+.riel-mascota {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  margin: 0 auto -18px;
+  opacity: .92;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .35));
+}
+
+@media (max-height: 760px) {
+  .riel-pie { display: none; }
+}
+
+/* Separador entre la llave y el código en el segundo paso del ingreso. */
+.separador-o {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: var(--niebla);
+  font-size: 11.5px;
+}
+.separador-o::before,
+.separador-o::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--linea);
+}
+
+/* Tarjeta de un método de verificación. Los dos se ven a la vez y con el mismo peso: el que
+   falta no se esconde, porque no saber que existe es la razón por la que nadie lo activa. */
+.metodo-2fa {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-md);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  background: var(--nieve);
+}
+.metodo-2fa-alto {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.metodo-2fa-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+/* ── Ambiente del ingreso según la hora ────────────────────────────────────
+   Cambia la luz de la pantalla a lo largo del día. Lo que NO cambia es el degradado firma:
+   el manual lo fija en 105° con dos stops exactos, así que oscurecerlo con una capa encima
+   sería recolorear la marca por un efecto de ambiente. Varía el entorno, no la marca. */
+
+/* Valores de día, que son los de siempre: así, si el JS no corre, la pantalla se ve como
+   antes en lugar de quedarse sin fondo. */
+body {
+  --ingreso-fondo: var(--papel);
+  --ingreso-tarjeta: var(--nieve);
+  --ingreso-texto: var(--tinta);
+  --ingreso-apunte: var(--niebla);
+  --ingreso-campo: var(--nieve);
+  --ingreso-linea: var(--linea);
+}
+
+body[data-franja="amanecer"] {
+  --ingreso-fondo: #fff6ef;      /* la luz baja y cálida de primera hora */
+}
+body[data-franja="tarde"] {
+  --ingreso-fondo: #f7f7f8;
+}
+body[data-franja="atardecer"] {
+  --ingreso-fondo: #fdf0e6;
+}
+body[data-franja="noche"] {
+  --ingreso-fondo: #0b0b0d;      /* la tinta del manual: no se inventa un gris cualquiera */
+  --ingreso-tarjeta: #17171b;
+  --ingreso-texto: #f4f4f6;
+  --ingreso-apunte: #a0a0a8;
+  --ingreso-campo: #0f0f12;
+  --ingreso-linea: #2a2a30;
+}
+
+#ingreso { background: var(--ingreso-fondo); transition: background .6s ease; }
+/* La tarjeta ENTERA, no sólo el cuerpo: con el marco claro y el interior oscuro quedaba un
+   borde blanco alrededor que parecía un fallo de carga. */
+#ingreso .ingreso-caja,
+#ingreso .ingreso-formulario,
+#ingreso .ingreso-cuerpo,
+#ingreso .ingreso-top,
+#ingreso .ingreso-pie { background: var(--ingreso-tarjeta); }
+#ingreso .ingreso-caja { transition: background .6s ease; }
+#ingreso h1,
+#ingreso .ingreso-nombre { color: var(--ingreso-texto); }
+#ingreso .ingreso-ayuda-top,
+#ingreso .ingreso-pie span { color: var(--ingreso-apunte); }
+#ingreso .apunte,
+#ingreso .ayuda,
+#ingreso .ingreso-pie { color: var(--ingreso-apunte); }
+#ingreso label { color: var(--ingreso-texto); }
+#ingreso input[type="text"],
+#ingreso input[type="password"] {
+  background: var(--ingreso-campo);
+  color: var(--ingreso-texto);
+  border-color: var(--ingreso-linea);
+}
+/* De noche el primario NO puede ser la tinta: la tinta ES el fondo, y el botón desaparecía.
+   Pasa al rosa de marca con tinta encima, que es la «acción de marca» que el manual define
+   y la combinación que mejor se lee sobre oscuro. */
+body[data-franja="noche"] #ingreso .boton.principal {
+  background: var(--amarillo);
+  border-color: var(--amarillo);
+  color: var(--tinta);
+}
+body[data-franja="noche"] #ingreso .boton.principal:hover { filter: brightness(1.08); }
+
+/* El botón secundario y el separador también, o de noche quedan como parches claros. */
+body[data-franja="noche"] #ingreso .boton:not(.principal) {
+  background: var(--ingreso-campo);
+  color: var(--ingreso-texto);
+  border-color: var(--ingreso-linea);
+}
+body[data-franja="noche"] #ingreso .ingreso-separador::before,
+body[data-franja="noche"] #ingreso .ingreso-separador::after,
+body[data-franja="noche"] #ingreso .ingreso-top,
+body[data-franja="noche"] #ingreso .ingreso-pie,
+body[data-franja="noche"] #ingreso .ingreso-caja { border-color: var(--ingreso-linea); }
+
+/* Quien pidió menos movimiento conserva el cambio de luz —es color, no animación— pero sin
+   el desvanecido. */
+@media (prefers-reduced-motion: reduce) {
+  #ingreso, #ingreso .ingreso-caja { transition: none; }
+}

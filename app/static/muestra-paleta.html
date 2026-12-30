@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Paleta SGR · B89</title>
+<link rel="stylesheet" href="css/sgr.css">
+<style>
+  body { padding: 0; }
+  .hoja { max-width: 1100px; margin: 0 auto; padding: 26px; }
+  .tiras { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+  .tira { border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; background: var(--nieve); }
+  .tira .color { height: 62px; }
+  .tira .pie { padding: 7px 9px; font-size: 11px; }
+  .tira .pie b { display: block; font-size: 12px; }
+  .tira .pie code { font-family: var(--cifra); color: var(--niebla); }
+</style></head>
+<body>
+<header class="membrete">
+  <div class="marca"><span class="sigla">SGR</span><span class="sufijo">B89</span></div>
+  <div class="titulo"><b>B89</b> · muestra de la paleta</div>
+  <button class="campana">Avisos <span class="marca-avisos">3</span></button>
+  <div class="sesion"><div class="quien"><div class="nombre">Muestra</div>
+    <div class="rol">Administrador</div></div><button class="boton menudo">Salir</button></div>
+</header>
+
+<div class="hoja" style="margin-top:60px">
+  <div class="encabezado-vista">
+    <div><div class="rotulo">Identidad de la entidad</div><h1>Tinta, azul institucional y acento B89</h1>
+    <p class="apunte">Azul claro para lo accionable, con texto tinta encima. El rojo
+    aparece solo en los estados críticos y en el contador de avisos, cumpliendo el 4 % que
+    es lenguaje de estado, no de marca. Rótulos en Satoshi, la familia de los documentos
+    normativos de B89; ambas presentes en Windows y macOS.</p></div>
+    <div class="acciones-vista"><button class="boton">Secundario</button>
+    <button class="boton principal">Acción principal</button></div>
+  </div>
+
+  <section class="tarjeta"><header><h2>Cromado</h2></header><div class="contenido">
+    <div class="tiras">
+      <div class="tira"><div class="color" style="background:#ff5999"></div>
+      <div class="pie"><b>B89 Pink</b><code>#ff5999</code></div></div><div class="tira"><div class="color" style="background:#0b0b0d"></div>
+      <div class="pie"><b>Tinta B89</b><code>#0b0b0d</code></div></div><div class="tira"><div class="color" style="background:#0b0b0d"></div>
+      <div class="pie"><b>Texto secundario</b><code>#0b0b0d</code></div></div><div class="tira"><div class="color" style="background:#f5478d"></div>
+      <div class="pie"><b>Amarillo presionado</b><code>#e5d700</code></div></div><div class="tira"><div class="color" style="background:#2e2e2e"></div>
+      <div class="pie"><b>Riel</b><code>#2e2e2e</code></div></div><div class="tira"><div class="color" style="background:#f4f1e8"></div>
+      <div class="pie"><b>Arena · informativo</b><code>#f4f1e8</code></div></div><div class="tira"><div class="color" style="background:#f6f5f2"></div>
+      <div class="pie"><b>Papel · lienzo</b><code>#f6f5f2</code></div></div><div class="tira"><div class="color" style="background:#4e4a42"></div>
+      <div class="pie"><b>Grafito · texto</b><code>#4e4a42</code></div></div><div class="tira"><div class="color" style="background:#746f66"></div>
+      <div class="pie"><b>Niebla</b><code>#746f66</code></div></div><div class="tira"><div class="color" style="background:#dbd6cb"></div>
+      <div class="pie"><b>Línea</b><code>#dbd6cb</code></div></div>
+    </div>
+  </div></section>
+
+  <section class="tarjeta"><header><h2>Estados de riesgo — uso exclusivo</h2></header>
+  <div class="contenido">
+    <div class="tiras">
+      <div class="tira"><div class="color" style="background:#cffbf3">
+      <div style="padding:8px;color:#046b55;font-weight:600;font-size:13px">Bajo</div></div>
+      <div class="pie"><code>#046b55 sobre #cffbf3</code></div></div><div class="tira"><div class="color" style="background:#fff2cf">
+      <div style="padding:8px;color:#8a5a00;font-weight:600;font-size:13px">Moderado</div></div>
+      <div class="pie"><code>#8a5a00 sobre #fff2cf</code></div></div><div class="tira"><div class="color" style="background:#ffe4e9">
+      <div style="padding:8px;color:#c21f42;font-weight:600;font-size:13px">Alto</div></div>
+      <div class="pie"><code>#c21f42 sobre #ffe4e9</code></div></div><div class="tira"><div class="color" style="background:#ffd4dc">
+      <div style="padding:8px;color:#8e0f2c;font-weight:600;font-size:13px">Muy alto</div></div>
+      <div class="pie"><code>#8e0f2c sobre #ffd4dc</code></div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center">
+      <span class="rotulo">Chips</span>
+      <span class="chip bajo">Bajo</span><span class="chip moderado">Moderado</span>
+      <span class="chip alto">Alto</span><span class="chip muyalto">Muy alto</span>
+      <span class="chip marca">RO</span><span class="chip neutro">Sin evaluar</span>
+    </div>
+    <p class="ayuda" style="margin-top:12px">El chip ámbar de estado y el botón amarillo de
+    marca se distinguen por tratamiento y por familia: el acento de B89 es un azul claro y frío,
+    el ámbar del semáforo es ocre y oscuro. Ningún estado usa un color de la identidad.</p>
+  </div></section>
+
+  <section class="tarjeta"><header><h2>Piezas</h2>
+    <button class="boton menudo">Acción menuda</button></header>
+  <div class="contenido">
+    <div class="aviso-forma dato">Informativo: arena desaturada, sin amarillo ni rojo, para no
+    confundirlo con un estado.</div>
+    <div class="aviso-forma alerta">Advertencia: acá sí va el ámbar, porque comunica estado.</div>
+    <div class="aviso-forma error">Error: rojo de estado.</div>
+    <div class="fila c2" style="margin-top:14px">
+      <div class="campo"><label>Campo con foco dorado</label>
+        <input type="text" value="Pulsa para ver el anillo de foco"></div>
+      <div class="campo"><label>Selector</label><select><option>Una opción</option></select></div>
+    </div>
+    <div class="rejilla c4" style="margin-top:6px">
+      <div class="cifrero calma"><div class="valor">0</div>
+        <div class="etiqueta rotulo">Sin novedad</div></div>
+      <div class="cifrero aviso"><div class="valor">3</div>
+        <div class="etiqueta rotulo">Requiere atención</div></div>
+      <div class="cifrero alerta"><div class="valor">1</div>
+        <div class="etiqueta rotulo">Crítico</div></div>
+      <div class="cifrero"><div class="valor">46 %</div>
+        <div class="etiqueta rotulo">Apetito consumido</div></div>
+    </div>
+    <div style="margin-top:16px">
+      <span class="rotulo">Medidor</span>
+      <div class="medidor"><span class="relleno moderado" style="width:64%"></span>
+        <i class="marca" style="left:48%"></i></div>
+      <div class="medidor-pie"><span>S/ 0</span><span>apetito</span><span>tolerancia</span></div>
+    </div>
+    <p style="margin-top:16px">Un <a href="#">enlace</a> se distingue por el subrayado
+    amarillo, no por el color del texto: el amarillo puro como texto sobre blanco daría
+    1.19 de contraste y sería ilegible.</p>
+  </div></section>
+</div>
+</body></html>

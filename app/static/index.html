@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGR · B89</title>
+<meta name="description" content="Sistema de gestión de riesgos de B89">
+<link rel="stylesheet" href="/css/sgr.css">
+  <!-- Personalización de la entidad. Va después de la hoja base a propósito: solo redefine
+       las variables que se hayan cambiado en Administración → Apariencia, y si no se cambió
+       nada este archivo no contiene ninguna regla. -->
+  <link rel="stylesheet" href="/api/apariencia/tema.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     INGRESO — tarjeta partida (formulario + panel de marca)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div id="ingreso">
+  <div class="ingreso-caja">
+
+    <section class="ingreso-formulario" aria-label="Acceso">
+      <header class="ingreso-top">
+        <div class="ingreso-marca">
+          <span class="ingreso-logo" aria-hidden="true">SGR</span>
+          <span class="ingreso-nombre">B89</span>
+        </div>
+        <p class="ingreso-ayuda-top">Las cuentas las asigna el administrador</p>
+      </header>
+
+      <div class="ingreso-cuerpo">
+        <h1><span id="saludo-hora">Hola</span></h1>
+        <p class="apunte">Ingresa con tu cuenta corporativa de B89.</p>
+
+        <div id="ingreso-aviso"></div>
+
+        <!-- Ingreso con la cuenta corporativa. Va PRIMERO porque es la vía que usa la
+             entidad: con SSO, la persona ya está autenticada en Microsoft y no tiene por qué
+             buscar su botón debajo de un formulario que no va a usar.
+
+             Nace oculto y solo aparece si el servidor dice que la conexión con Entra ID está
+             completa: un botón que lleva a un error no es una funcionalidad, es una trampa.
+
+             Y el formulario de usuario y contraseña NO desaparece: queda a un clic, siempre
+             visible como enlace. Es la vía que funciona cuando Azure no responde, y
+             esconderla del todo dejaría a la entidad sin forma de entrar durante una caída
+             de Microsoft. -->
+        <div id="ingreso-corporativo" hidden>
+          <button type="button" class="boton principal ancho" id="entrar-microsoft">
+            <svg width="16" height="16" viewBox="0 0 23 23" aria-hidden="true">
+              <rect x="1"  y="1"  width="10" height="10" fill="#f25022"/>
+              <rect x="12" y="1"  width="10" height="10" fill="#7fba00"/>
+              <rect x="1"  y="12" width="10" height="10" fill="#00a4ef"/>
+              <rect x="12" y="12" width="10" height="10" fill="#ffb900"/>
+            </svg>
+            <span>Entrar con Microsoft</span>
+          </button>
+          <p class="ayuda" style="margin-top:8px;text-align:center">
+            Con tu cuenta corporativa de B89.
+          </p>
+          <div class="ingreso-separador"><span>o</span></div>
+          <p class="ingreso-recordatorio">
+            <button type="button" class="enlace-suave" id="mostrar-formulario">
+              No tengo cuenta de Microsoft — entrar con usuario y contraseña
+            </button>
+          </p>
+        </div>
+
+        <!-- method=post: si el JS aún no cargó, el navegador no pone la clave en la URL.
+             El envío real lo hace app.js por fetch; bloquear-envio.js corta la navegación nativa. -->
+        <form id="forma-ingreso" method="post" action="/" autocomplete="on">
+          <div class="campo">
+            <label for="usuario">Usuario</label>
+            <div class="campo-icono">
+              <span class="icono" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input type="text" id="usuario" name="usuario" autocomplete="username"
+                     autocapitalize="none" spellcheck="false" required
+                     placeholder="tu.usuario">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="clave">Contraseña</label>
+            <div class="campo-icono">
+              <span class="icono" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="clave" name="clave" autocomplete="current-password" required
+                     placeholder="••••••••••">
+              <button type="button" class="ver-clave" id="ver-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="ingreso-recordatorio">
+            <button type="button" class="enlace-suave" id="olvide-clave">
+              ¿Olvidaste tu contraseña?
+            </button>
+          </p>
+
+          <button type="submit" class="boton principal ancho" id="boton-ingresar" disabled>Cargando…</button>
+        </form>
+
+        <script src="/js/bloquear-envio.js"></script>
+      </div>
+
+      <footer class="ingreso-pie">
+        <span>© B89</span>
+        <span class="ingreso-pie-metodo">POL-GIR-01 · ISO 31000</span>
+      </footer>
+    </section>
+
+    <aside class="ingreso-panel" aria-label="Acerca del sistema">
+      <div class="ingreso-panel-deco" aria-hidden="true"></div>
+      <img class="ingreso-mascota" src="/img/remi.png" alt="" aria-hidden="true">
+      <div class="ingreso-panel-cuerpo">
+        <p class="ingreso-panel-sigla">SGR</p>
+        <blockquote class="ingreso-cita">
+          Matriz de riesgos, controles, planes de acción, eventos e indicadores
+          en un solo lugar: trazabilidad para la operación y para el Comité.
+        </blockquote>
+        <div class="ingreso-panel-firma">
+          <img class="ingreso-panel-avatar" src="/img/b89-blanco.png" alt="" aria-hidden="true">
+          <div>
+            <strong>B89</strong>
+            <span>Gestión Integral de Riesgos</span>
+          </div>
+        </div>
+        <div class="ingreso-panel-puntos" aria-hidden="true">
+          <i class="activo"></i><i></i>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     ARMAZÓN — sidebar de marca + escenario (header claro + lienzo)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div id="armazon">
+
+  <aside class="riel" id="barra-lateral" aria-label="Navegación">
+    <div class="riel-cabecera">
+      <div class="marca">
+        <img id="logo-membrete" class="logo" alt="" hidden>
+        <span id="sigla-membrete" class="sigla">SGR</span>
+        <span id="sufijo-membrete" class="sufijo">B89</span>
+      </div>
+      <!-- La versión que está corriendo. Responde de un vistazo la pregunta que más tiempo
+           cuesta cuando un arreglo «no funciona»: ¿está el código nuevo en marcha? -->
+      <span id="version-sistema" class="version-sistema" title="Versión en ejecución"></span>
+      <button class="cerrar-riel" id="cerrar-riel" aria-label="Ocultar el menú">×</button>
+    </div>
+
+    <nav class="riel-nav" id="riel" aria-label="Secciones del sistema"></nav>
+
+    <!-- El pie del riel no lleva la identidad de la sesión: vive en el círculo del membrete,
+         y aquí ocupaba un tercio de la altura del menú para mostrar algo que no se consulta
+         ni una vez por sesión. Lo que sí cabe es la marca, al fondo y atenuada: cierra la
+         columna y no compite con nada, porque debajo del último enlace no hay contenido. -->
+    <div class="riel-pie" aria-hidden="true">
+      <img class="riel-mascota" src="/img/remi.png" alt="">
+    </div>
+  </aside>
+
+  <div class="escenario">
+    <!-- Velo del menú en pantalla estrecha: cubre el contenido cuando el menú está abierto y
+         lo cierra al pulsarlo. -->
+    <div class="velo-riel" id="velo-riel" hidden></div>
+
+    <header class="membrete">
+      <button class="boton menudo" id="menu" aria-label="Mostrar el menú">☰</button>
+
+      <div class="titulo" id="titulo-contexto"></div>
+
+      <div class="membrete-acciones">
+        <button class="campana" id="campana" aria-label="Ver avisos">
+          Avisos <span class="marca-avisos" id="marca-avisos" hidden></span>
+        </button>
+
+        <!-- Identidad y acciones de la sesión. El botón anuncia su estado de apertura para
+             que un lector de pantalla sepa que despliega algo. -->
+        <div class="cuenta">
+          <button class="avatar avatar-boton" id="sesion-avatar" aria-haspopup="menu"
+                  aria-expanded="false" aria-label="Mi cuenta">—</button>
+
+          <div class="cuenta-menu" id="cuenta-menu" role="menu" hidden>
+            <div class="cuenta-cabecera">
+              <div class="nombre" id="sesion-nombre">—</div>
+              <div class="rol" id="sesion-rol"></div>
+            </div>
+            <a class="cuenta-opcion" role="menuitem" href="#/mi-cuenta" id="ir-mi-cuenta">
+              Verificación en dos pasos
+              <span class="cuenta-apunte">Llave de seguridad y aplicación autenticadora</span>
+            </a>
+            <button class="cuenta-opcion peligrosa" role="menuitem" id="salir">Salir</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="lienzo" id="lienzo" tabindex="-1">
+      <div class="cargando">Cargando…</div>
+    </main>
+
+    <!-- Pie del escenario. Existe porque una pantalla con poco contenido dejaba medio lienzo
+         en blanco sin nada que lo cerrara: la marca ahí abajo termina la página en vez de que
+         el blanco parezca contenido que no cargó. Queda FUERA del lienzo para que no se
+         redibuje con cada vista ni estorbe a una tabla larga. -->
+    <footer class="pie-lienzo" aria-hidden="true">
+      <img class="pie-mascota" src="/img/mundi.png" alt="">
+      <span class="pie-firma">B89 · Sistema de Gestión de Riesgos</span>
+    </footer>
+  </div>
+
+  <!-- Bandeja de avisos -->
+  <aside class="cajon" id="cajon-avisos" aria-label="Bandeja de avisos">
+    <header>
+      <h2>Avisos</h2>
+      <div class="cajon-acciones">
+        <button class="boton menudo" id="leer-todos">Marcar leídos</button>
+        <button class="cerrar" id="cerrar-avisos" aria-label="Cerrar la bandeja">×</button>
+      </div>
+    </header>
+    <div class="lista" id="lista-avisos"></div>
+  </aside>
+
+</div>
+
+<div class="pila-notas" id="pila-notas" aria-live="polite"></div>
+<div id="anfiteatro"></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
