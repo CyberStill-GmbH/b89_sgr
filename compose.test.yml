@@ -1,0 +1,18 @@
+name: sgr-tests
+
+services:
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+      args:
+        PYTHON_VERSION: ${PYTHON_VERSION:-3.14}
+    environment:
+      SCHEDULER_ENABLED: "false"
+      REDIS_HABILITADO: "false"
+      SMTP_ENABLED: "false"
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+      DATABASE_URL: sqlite:////tmp/sgr-tests.sqlite
+      DIR_EVIDENCIAS: /tmp/sgr-evidencias
+    command: ["python", "-m", "pytest", "-q", "--cov=app", "--cov-report=term-missing", "--cov-report=xml"]

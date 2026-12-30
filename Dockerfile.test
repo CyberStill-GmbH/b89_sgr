@@ -1,0 +1,24 @@
+ARG PYTHON_VERSION=3.14
+FROM python:${PYTHON_VERSION}-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONUTF8=1 \
+    PYTHONIOENCODING=utf-8 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    SCHEDULER_ENABLED=false \
+    REDIS_HABILITADO=false \
+    SMTP_ENABLED=false
+
+WORKDIR /workspace
+COPY requirements.txt requirements-dev.txt requirements-docker.txt ./
+RUN python -m pip install --no-cache-dir -r requirements-docker.txt -r requirements-dev.txt
+
+COPY app ./app
+COPY scripts ./scripts
+COPY tests ./tests
+COPY run.py ./run.py
+COPY pyproject.toml ./pyproject.toml
+COPY .env.example ./.env.example
+
+CMD ["python", "-m", "pytest", "-q", "--cov=app", "--cov-report=term-missing", "--cov-report=xml"]
