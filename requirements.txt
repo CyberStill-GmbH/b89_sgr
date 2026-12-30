@@ -41,7 +41,7 @@ tzdata==2025.2
 # Si falta, el sistema ARRANCA IGUAL: las credenciales en base quedan deshabilitadas y la
 # pantalla pide ponerlas en el .env. Un sistema de gestión de riesgos que no levanta por no
 # poder guardar una contraseña de correo sería una prioridad mal puesta.
-cryptography==46.0.6
+cryptography==50.0.0
 
 # ── Conectores de base de datos, NO instalados de fábrica ───────────────────
 #
@@ -58,12 +58,9 @@ cryptography==46.0.6
 # factor. Anclada como el resto: una versión distinta en producción cambiaría la verificación
 # de firmas, que es lo último que conviene que se mueva sin que nadie lo decida.
 #
-# Se queda en 2.8.0 y NO sube a 3.0.0 a propósito. La 3.0.0 exige cryptography>=49, y esta
-# instalación ancla cryptography==46.0.6 unas líneas más arriba —la misma que usa el cifrado
-# de las credenciales guardadas en base—. Subirla para poder usar webauthn 3 significaría
-# mover la biblioteca criptográfica de todo el sistema por una función nueva, que es
-# exactamente el orden de prioridades equivocado. La 2.8.0 exige cryptography>=46.0.0, que la
-# versión anclada ya cumple, y ofrece la misma API: se verificó llamada por llamada.
+# Se ancla webauthn 2.8.0 para conservar su API estable. La versión actual de cryptography
+# satisface su requisito mínimo y recibe las correcciones de seguridad identificadas por
+# pip-audit.
 webauthn==2.8.0
 
 # PostgreSQL. Opcional: el sistema funciona con SQLite sin instalarlo, y con Postgres en

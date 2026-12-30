@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo usar el SGR · Guía paso a paso · B89 Payments S.A.C.</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   Tokens tomados literalmente de app/static/css/sgr.css.
+   La guía tiene que parecerse al sistema porque su trabajo es que la persona
+   reconozca la pantalla antes de leer la instrucción.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --tinta: #0b0b0d; --papel: #f7f7f8; --nieve: #fff;
+  --grafito: #3d3d45; --niebla: #63636c; --niebla-osc: #a0a0a8;
+  --linea: #e4e4e8; --linea-sua: #f0f0f3;
+  --amarillo: #ff5999; --amarillo-f: #f5478d;
+  --arena: #dcefff; --arena-lin: #a9d8ff; --arena-txt: #0a6fb8;
+  --verde: #046b55; --verde-f: #cffbf3;
+  --ambar: #8a5a00; --ambar-f: #fff2cf;
+  --rojo: #c21f42; --rojo-f: #ffe4e9;
+  --cuerpo: "Segoe UI", "Segoe UI", -apple-system, system-ui, sans-serif;
+  --cifra: Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  --radio: 10px; --radio-sm: 7px;
+  --sombra: 0 1px 2px rgba(35,35,35,.05);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--cuerpo); font-size: 15px; line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Estructura de la guía ───────────────────────────────────────────── */
+.hoja { max-width: 1080px; margin: 0 auto; padding: 0 28px 100px; }
+
+.portada {
+  background: var(--tinta); color: var(--nieve);
+  padding: 64px 28px 56px; margin-bottom: 44px;
+}
+.portada .dentro { max-width: 1080px; margin: 0 auto; }
+.portada .sigla {
+  display: inline-block; background: var(--amarillo); color: var(--tinta);
+  font-weight: 700; letter-spacing: .22em; font-size: 15px;
+  padding: 7px 13px; border-radius: var(--radio-sm);
+}
+.portada h1 {
+  font-size: 40px; line-height: 1.12; margin: 22px 0 14px; font-weight: 700;
+  letter-spacing: -.01em; max-width: 20ch;
+}
+.portada p { color: #c4bfb4; font-size: 16px; max-width: 62ch; margin: 0; }
+.portada .pie {
+  margin-top: 34px; padding-top: 20px; border-top: 1px solid #3a3a3a;
+  color: #867f72; font-size: 12.5px;
+}
+
+/* Índice de tareas: es una lista de cosas que hacer, no de pantallas */
+.indice { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.indice a {
+  display: flex; align-items: baseline; gap: 12px;
+  background: var(--nieve); border: 1px solid var(--linea);
+  border-radius: var(--radio); padding: 13px 16px;
+  color: var(--tinta); text-decoration: none;
+  transition: border-color .12s ease, transform .12s ease;
+}
+.indice a:hover { border-color: var(--tinta); transform: translateY(-1px); }
+.indice .n {
+  font-family: var(--cifra); font-size: 12px; color: var(--niebla);
+  min-width: 1.6em;
+}
+.indice b { font-weight: 600; font-size: 14.5px; }
+
+h2.tarea {
+  font-size: 27px; margin: 64px 0 6px; letter-spacing: -.01em;
+  padding-top: 26px; border-top: 3px solid var(--tinta);
+}
+h2.tarea .n {
+  font-family: var(--cifra); font-size: 15px; color: var(--niebla);
+  display: block; margin-bottom: 6px; letter-spacing: .1em;
+}
+.quien {
+  display: inline-block; background: var(--arena); border: 1px solid var(--arena-lin);
+  color: var(--arena-txt); font-size: 11.5px; padding: 3px 9px;
+  border-radius: 999px; margin-bottom: 16px;
+}
+.intro { color: var(--grafito); max-width: 68ch; margin: 0 0 24px; }
+
+h3.sub { font-size: 18px; margin: 34px 0 12px; }
+
+/* ── El elemento característico: la chincheta numerada ────────────────── */
+.captura {
+  position: relative; margin: 22px 0 12px;
+  border: 1px solid var(--linea); border-radius: var(--radio);
+  overflow: hidden; background: var(--nieve); box-shadow: var(--sombra);
+}
+
+.pin {
+  position: absolute; z-index: 5;
+  width: 25px; height: 25px; border-radius: 50%;
+  background: var(--amarillo); color: var(--tinta);
+  border: 2.5px solid var(--tinta);
+  font-family: var(--cifra); font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,.28);
+}
+
+/* Los pasos, numerados igual que las chinchetas */
+ol.pasos { list-style: none; counter-reset: p; padding: 0; margin: 18px 0 0; }
+ol.pasos > li {
+  counter-increment: p; position: relative;
+  padding: 0 0 16px 44px; margin: 0;
+}
+ol.pasos > li::before {
+  content: counter(p);
+  position: absolute; left: 0; top: 1px;
+  width: 25px; height: 25px; border-radius: 50%;
+  background: var(--amarillo); color: var(--tinta);
+  border: 2.5px solid var(--tinta);
+  font-family: var(--cifra); font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+ol.pasos > li b { font-weight: 600; }
+ol.pasos > li .detalle { display: block; color: var(--grafito); font-size: 14px; }
+
+.nota, .ojo {
+  border-radius: var(--radio); padding: 14px 17px; margin: 20px 0;
+  font-size: 14.2px;
+}
+.nota { background: var(--arena); border: 1px solid var(--arena-lin); color: var(--arena-txt); }
+.ojo  { background: var(--rojo-f); border: 1px solid #f3c6d1; color: #8a0f2c; }
+.nota b, .ojo b { display: block; margin-bottom: 3px; }
+
+table.ref {
+  width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14px;
+  background: var(--nieve); border: 1px solid var(--linea); border-radius: var(--radio);
+  overflow: hidden;
+}
+table.ref th {
+  background: var(--tinta); color: var(--nieve); text-align: left;
+  padding: 9px 13px; font-size: 12.5px; font-weight: 600;
+}
+table.ref td { padding: 9px 13px; border-top: 1px solid var(--linea-sua); vertical-align: top; }
+table.ref td:first-child { font-weight: 600; white-space: nowrap; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   MAQUETAS — cromado del sistema
+   ═══════════════════════════════════════════════════════════════════════ */
+.app { display: grid; grid-template-columns: 190px minmax(0,1fr); min-height: 340px; }
+.riel { background: var(--tinta); padding: 0 0 14px; }
+.riel .marca {
+  padding: 15px 14px 11px; display: flex; align-items: baseline; gap: 8px;
+  border-bottom: 1px solid #333;
+}
+.riel .marca .s {
+  background: var(--amarillo); color: var(--tinta); font-weight: 700;
+  letter-spacing: .18em; font-size: 11px; padding: 3px 7px; border-radius: 5px;
+}
+.riel .marca .x { color: #867f72; font-size: 10px; letter-spacing: .06em; }
+.riel .g {
+  padding: 13px 13px 5px; font-size: 9px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: #767065;
+}
+.riel a {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 13px; margin: 0 8px 2px; color: #c4bfb4; font-size: 12.5px;
+  border-radius: var(--radio-sm); text-decoration: none;
+}
+.riel a.on {
+  background: rgba(255,239,0,.14); color: #fff; font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--amarillo);
+}
+.riel a .c {
+  font-family: var(--cifra); font-size: 10px; color: var(--niebla-osc);
+  background: rgba(255,255,255,.06); border-radius: 999px; padding: 1px 6px;
+}
+.lienzo { background: var(--papel); padding: 16px 18px; min-width: 0; }
+.barra {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 15px; gap: 12px;
+}
+.barra h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.barra .yo {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--niebla);
+}
+.barra .yo .av {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--tinta);
+  color: var(--amarillo); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+}
+
+.card {
+  background: var(--nieve); border: 1px solid var(--linea);
+  border-radius: var(--radio); margin-bottom: 13px;
+}
+.card > header {
+  padding: 11px 15px; border-bottom: 1px solid var(--linea-sua);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.card > header h5 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.card > .in { padding: 15px; }
+.card > .in.pegado { padding: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--nieve); border: 1px solid var(--linea);
+  border-radius: 999px; padding: 6px 14px; font-size: 12.5px;
+  font-family: var(--cuerpo); color: var(--tinta); cursor: default;
+}
+.btn.pri { background: var(--amarillo); border-color: var(--amarillo-f); font-weight: 600; }
+.btn.min { padding: 4px 10px; font-size: 11.5px; }
+
+table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.t th {
+  text-align: left; padding: 8px 13px; font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .07em; color: var(--niebla);
+  border-bottom: 1px solid var(--linea);
+}
+table.t td { padding: 8px 13px; border-bottom: 1px solid var(--linea-sua); }
+table.t tr:last-child td { border-bottom: 0; }
+table.t .cod { font-family: var(--cifra); font-size: 11.5px; color: var(--niebla); }
+
+.chip {
+  display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid; white-space: nowrap;
+}
+.chip.v { background: var(--verde-f); color: var(--verde); border-color: #bcdcc9; }
+.chip.a { background: var(--ambar-f); color: var(--ambar); border-color: #e8cd9a; }
+.chip.r { background: var(--rojo-f); color: var(--rojo); border-color: #f3c6d1; }
+.chip.n { background: var(--papel); color: var(--grafito); border-color: var(--linea); }
+
+.cifrero {
+  background: var(--nieve); border: 1px solid var(--linea);
+  border-radius: var(--radio); padding: 13px 15px;
+}
+.cifrero .v { font-size: 25px; font-weight: 700; font-family: var(--cifra); line-height: 1.1; }
+.cifrero .e {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--niebla); margin-top: 3px;
+}
+.rej { display: grid; gap: 12px; }
+.rej.c2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.rej.c4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+
+/* Campos de formulario */
+.campo { margin-bottom: 12px; }
+.campo > label {
+  display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 4px;
+  color: var(--grafito);
+}
+.inp {
+  border: 1px solid var(--linea); border-radius: var(--radio-sm);
+  padding: 7px 11px; font-size: 12.5px; background: var(--nieve);
+  color: var(--tinta); min-height: 32px; display: flex; align-items: center;
+}
+.inp.vacio { color: #b3ada3; }
+.inp.sel::after { content: "▾"; margin-left: auto; color: var(--niebla); font-size: 11px; }
+.ayuda { font-size: 11px; color: var(--niebla); margin-top: 3px; }
+
+/* Pantalla de ingreso */
+.ingreso { display: grid; grid-template-columns: 1fr 1fr; min-height: 400px; }
+.ingreso .izq { background: var(--nieve); padding: 26px 34px; }
+.ingreso .der {
+  background: var(--arena); padding: 30px; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.ingreso .der .aro {
+  position: absolute; border-radius: 50%; border: 34px solid rgba(255,239,0,.30);
+}
+.ingreso h4 { font-size: 23px; margin: 20px 0 5px; text-align: center; }
+.ingreso .sub { font-size: 12.5px; color: var(--niebla); text-align: center; margin: 0 0 18px; }
+.ingreso .ancho { width: 100%; justify-content: center; padding: 10px; }
+.sep {
+  display: flex; align-items: center; gap: 11px; margin: 15px 0 12px;
+  color: var(--niebla); font-size: 10.5px; letter-spacing: .08em;
+}
+.sep::before, .sep::after { content: ""; flex: 1; height: 1px; background: var(--linea-sua); }
+.ms { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 1.5px; }
+.ms i { width: 6px; height: 6px; display: block; }
+
+.aviso-p {
+  background: var(--arena); border: 1px solid var(--arena-lin); color: var(--arena-txt);
+  border-radius: var(--radio-sm); padding: 11px 13px; font-size: 12px; margin-bottom: 15px;
+}
+
+/* Escalera de 3 pasos en miniatura */
+.escalera { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+.escalon {
+  background: var(--nieve); border: 1px solid var(--linea);
+  border-radius: var(--radio); padding: 14px; font-size: 13px;
+}
+.escalon .num {
+  font-family: var(--cifra); font-size: 11px; color: var(--tinta);
+  background: var(--amarillo); border-radius: 999px; padding: 2px 8px;
+  display: inline-block; margin-bottom: 7px; font-weight: 700;
+}
+
+/* Volver arriba */
+.arriba {
+  position: fixed; right: 22px; bottom: 22px;
+  background: var(--tinta); color: var(--amarillo);
+  border-radius: 999px; padding: 9px 16px; font-size: 12.5px;
+  text-decoration: none; box-shadow: 0 3px 12px rgba(0,0,0,.22); z-index: 20;
+}
+
+@media (max-width: 860px) {
+  .indice, .rej.c2, .rej.c4, .escalera, .ingreso { grid-template-columns: 1fr; }
+  .app { grid-template-columns: 1fr; }
+  .riel { display: none; }
+  .portada h1 { font-size: 30px; }
+  .pin { display: none; }
+}
+@media print {
+  body { background: #fff; font-size: 13px; }
+  .arriba { display: none; }
+  h2.tarea { page-break-before: always; }
+  .captura, .card, ol.pasos > li, table.ref { page-break-inside: avoid; }
+  .hoja { padding: 0; max-width: none; }
+  .portada { padding: 34px 0 30px; }
+  .portada h1 { font-size: 30px; }
+
+  /* Una hoja A4 mide menos que el corte de pantalla estrecha, así que sin esto el
+     impreso caería en la disposición de móvil: sin barra lateral, en una sola columna
+     y —lo que la haría inservible— SIN LAS CHINCHETAS, que son de lo que trata la guía.
+     Se restituye la disposición de escritorio y se encoge la maqueta para que quepa. */
+  .app { grid-template-columns: 150px minmax(0,1fr) !important; }
+  .riel { display: block !important; }
+  .ingreso { grid-template-columns: 1fr 1fr !important; }
+  .pin { display: flex !important; width: 20px; height: 20px; font-size: 11px; border-width: 2px; }
+  .rej.c2 { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .rej.c4 { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
+  .escalera { grid-template-columns: repeat(3, 1fr) !important; }
+  .indice { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .indice a { border-color: var(--linea) !important; }
+  .lienzo { padding: 11px 12px; }
+  .riel a, .riel .g, table.t, .inp, .btn { font-size: 10.5px; }
+  .barra h4 { font-size: 14px; }
+  .campo > label { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="dentro">
+    <span class="sigla">SGR</span>
+    <h1>Cómo usar el Sistema de Gestión de Riesgos</h1>
+    <p>Guía paso a paso, con las pantallas que vas a ver. Cada número amarillo de la
+       imagen corresponde al paso del mismo número en la lista de abajo.</p>
+    <div class="pie">B89 Payments S.A.C. · Gestión de Riesgo Operacional · Agosto 2026</div>
+  </div>
+</header>
+
+<div class="hoja">
+
+  <h3 class="sub" style="margin-top:0">¿Qué necesitas hacer?</h3>
+  <nav class="indice">
+    <a href="#t1"><span class="n">01</span><b>Entrar al sistema</b></a>
+    <a href="#t2"><span class="n">02</span><b>Ver qué tengo pendiente</b></a>
+    <a href="#t3"><span class="n">03</span><b>Registrar un riesgo</b></a>
+    <a href="#t4"><span class="n">04</span><b>Evaluar un control</b></a>
+    <a href="#t5"><span class="n">05</span><b>Reportar el avance de un plan</b></a>
+    <a href="#t6"><span class="n">06</span><b>Registrar un evento de pérdida</b></a>
+    <a href="#t7"><span class="n">07</span><b>Registrar la medición de un indicador</b></a>
+    <a href="#t8"><span class="n">08</span><b>Descargar el informe del Comité</b></a>
+    <a href="#t9"><span class="n">09</span><b>Proteger tu cuenta en dos pasos</b></a>
+    <a href="#t10"><span class="n">10</span><b>Si algo no sale</b></a>
+  </nav>
+
+
+  <!-- ══════════════ 1 · ENTRAR ══════════════ -->
+  <h2 class="tarea" id="t1"><span class="n">TAREA 01</span>Entrar al sistema</h2>
+  <span class="quien">Todos</span>
+  <p class="intro">Hay dos formas de entrar y no son intercambiables: cada persona usa la que
+     le corresponde. Si trabajas en la entidad, la tuya es el botón de Microsoft.</p>
+
+  <div class="captura">
+    <span class="rotulo">Pantalla de ingreso</span>
+    <span class="pin" data-ancla="a-usuario" style="left:47.27%; top:38.17%">1</span>
+    <span class="pin" data-ancla="a-ingresar" style="left:47.27%; top:66.12%">2</span>
+    <span class="pin" data-ancla="a-microsoft" style="left:47.27%; top:82.12%">3</span>
+    <div class="ingreso">
+      <div class="izq">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="background:var(--tinta);color:var(--amarillo);font-weight:700;
+                       letter-spacing:.16em;font-size:11px;padding:4px 8px;border-radius:6px">SGR</span>
+          <b style="letter-spacing:.06em">B89</b>
+        </div>
+        <h4>Ingresa a tu cuenta</h4>
+        <p class="sub">Escribe el usuario y la contraseña que te asignaron.</p>
+
+        <div class="campo">
+          <label>Usuario</label>
+          <div class="inp vacio" id="a-usuario">tu.usuario</div>
+        </div>
+        <div class="campo">
+          <label>Contraseña</label>
+          <div class="inp vacio">••••••••••</div>
+        </div>
+        <div style="font-size:11.5px;margin:-4px 0 14px">
+          <span style="border-bottom:1px solid var(--amarillo-f)">¿Olvidaste tu contraseña?</span>
+        </div>
+        <div class="btn pri ancho" id="a-ingresar">Ingresar</div>
+        <div class="sep">O</div>
+        <div class="btn ancho" id="a-microsoft">
+          <span class="ms"><i style="background:#f25022"></i><i style="background:#7fba00"></i>
+                           <i style="background:#00a4ef"></i><i style="background:#ffb900"></i></span>
+          Entrar con Microsoft
+        </div>
+        <p class="ayuda" style="text-align:center;margin-top:7px">
+          Solo para las cuentas del grupo autorizado de la entidad.</p>
+      </div>
+      <div class="der">
+        <span class="aro" style="width:250px;height:250px;top:-70px;right:-70px"></span>
+        <span class="aro" style="width:150px;height:150px;bottom:-40px;right:40px;
+                                 border-color:rgba(255,239,0,.18)"></span>
+        <div style="position:relative">
+          <div style="font-size:10.5px;letter-spacing:.2em;color:var(--niebla);
+                      margin-bottom:11px">S G R</div>
+          <div style="font-size:15px;line-height:1.55;max-width:30ch">
+            Matriz de riesgos, controles, planes de acción, eventos e indicadores en un solo
+            lugar: trazabilidad para la operación y para el Comité.</div>
+          <div style="margin-top:20px;display:flex;align-items:center;gap:10px">
+            <span style="width:30px;height:30px;border-radius:50%;background:var(--tinta);
+                         color:var(--amarillo);display:flex;align-items:center;
+                         justify-content:center;font-weight:700;font-size:13px">Q</span>
+            <div style="font-size:12px">
+              <b>B89 Payments S.A.C.</b><br>
+              <span style="color:var(--niebla);font-size:11px">Gestión de Riesgo Operacional</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Escribe tu usuario</b> — solo si tu cuenta es del sistema.
+      <span class="detalle">Es el caso de consultores, auditores externos y la cuenta de
+      administración.</span></li>
+    <li><b>Escribe tu contraseña</b> y pulsa <b>Ingresar</b>.
+      <span class="detalle">El ojito de la derecha te la muestra si quieres revisar lo que
+      escribiste.</span></li>
+    <li><b>O pulsa «Entrar con Microsoft»</b> — es tu camino si trabajas en la entidad.
+      <span class="detalle">Microsoft te pedirá tu usuario y contraseña de siempre.
+      <b>Tu contraseña nunca pasa por el SGR</b>: la escribes en la página de Microsoft.</span></li>
+  </ol>
+
+  <h3 class="sub">La primera vez</h3>
+  <div class="escalera">
+    <div class="escalon">
+      <span class="num">A</span>
+      <b>Te pide cambiar la contraseña</b><br>
+      <span style="color:var(--grafito)">Si te dieron una temporal. Es una sola pantalla y no
+      se puede saltar.</span>
+    </div>
+    <div class="escalon">
+      <span class="num">B</span>
+      <b>Te pide un código de 6 dígitos</b><br>
+      <span style="color:var(--grafito)">Tu cuenta tiene verificación en dos pasos. Ábrelo en
+      la app de tu teléfono.</span>
+    </div>
+    <div class="escalon">
+      <span class="num">C</span>
+      <b>Entras y no ves nada</b><br>
+      <span style="color:var(--grafito)">No está roto. Falta que te asignen un perfil: avisa al
+      administrador.</span>
+    </div>
+  </div>
+
+  <div class="nota">
+    <b>Si entraste con Microsoft y no ves ninguna opción en el menú</b>
+    Tu cuenta se creó bien, pero todavía nadie le asignó un perfil. El sistema te muestra una
+    explicación y un botón «Volver a comprobar». Escríbele al administrador con tu nombre de
+    usuario; en cuanto te lo asigne, pulsas ese botón y ya está.
+  </div>
+
+
+  <!-- ══════════════ 2 · PENDIENTES ══════════════ -->
+  <h2 class="tarea" id="t2"><span class="n">TAREA 02</span>Ver qué tengo pendiente</h2>
+  <span class="quien">Todos · no necesita permiso</span>
+  <p class="intro">Tu bandeja personal. Si trabajas con el sistema todos los días, <b>esta es la
+     pantalla que conviene tener abierta</b>, no el tablero.</p>
+
+  <div class="captura">
+    <span class="rotulo">Mis pendientes</span>
+    <span class="pin" data-ancla="a-navpend" style="left:18.46%; top:68.32%">1</span>
+    <span class="pin" data-ancla="a-estado" style="left:87.91%; top:28.38%">2</span>
+    <span class="pin" data-ancla="a-avance1" style="left:95.41%; top:36.64%">3</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Panorama</div>
+        <a href="#t2">Tablero</a><a href="#t2">Agenda</a>
+        <div class="g">Matriz</div>
+        <a href="#t2">Riesgos</a><a href="#t2">Controles</a><a href="#t2">Planes de acción</a>
+        <a href="#t2" class="on" id="a-navpend">Mis pendientes <span class="c">4</span></a>
+        <div class="g">Vigilancia</div>
+        <a href="#t2">Eventos de pérdida</a><a href="#t2">Indicadores</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra">
+          <h4>Mis pendientes</h4>
+          <div class="yo"><span class="av">AT</span> Ana Torres</div>
+        </div>
+        <div class="card">
+          <header><h5>Lo que tengo asignado</h5><span class="chip n">4 registros</span></header>
+          <div class="in pegado">
+            <table class="t">
+              <tr><th>Qué</th><th>Detalle</th><th>Vence</th><th id="a-estado">Estado</th><th></th></tr>
+              <tr>
+                <td><span class="chip n">Plan</span></td>
+                <td><span class="cod">PA-014</span> Reforzar la conciliación diaria</td>
+                <td>12/08/2026</td>
+                <td><span class="chip a">Por vencer</span></td>
+                <td><span class="btn min" id="a-avance1">Avance</span></td>
+              </tr>
+              <tr>
+                <td><span class="chip n">Plan</span></td>
+                <td><span class="cod">PA-009</span> Actualizar el manual de caja</td>
+                <td>28/07/2026</td>
+                <td><span class="chip r">Vencido</span></td>
+                <td><span class="btn min">Avance</span></td>
+              </tr>
+              <tr>
+                <td><span class="chip n">Control</span></td>
+                <td><span class="cod">CT-031</span> Arqueo sorpresivo de caja</td>
+                <td>15/08/2026</td>
+                <td><span class="chip a">Evaluar</span></td>
+                <td><span class="btn min">Evaluar</span></td>
+              </tr>
+              <tr>
+                <td><span class="chip n">Riesgo</span></td>
+                <td><span class="cod">R-007</span> Error en el registro de operaciones</td>
+                <td>31/08/2026</td>
+                <td><span class="chip v">En plazo</span></td>
+                <td><span class="btn min">Revisar</span></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Entra a «Mis pendientes»</b> en el menú de la izquierda.
+      <span class="detalle">El número al lado te dice cuántos tienes. Todos lo ven: no hay nada
+      que autorizar para que veas tu propio trabajo.</span></li>
+    <li><b>Mira la columna «Estado»</b> — rojo es vencido, ámbar por vencer, verde en plazo.</li>
+    <li><b>Pulsa el botón de la derecha</b> para actuar sin salir de esta pantalla.
+      <span class="detalle">El botón cambia según lo que sea: «Avance» para un plan, «Evaluar»
+      para un control, «Revisar» para un riesgo.</span></li>
+  </ol>
+
+
+  <!-- ══════════════ 3 · REGISTRAR RIESGO ══════════════ -->
+  <h2 class="tarea" id="t3"><span class="n">TAREA 03</span>Registrar un riesgo</h2>
+  <span class="quien">Responsable de Proceso · Gestor de Riesgos</span>
+  <p class="intro">Un riesgo es <b>lo que puede pasar</b>. Si ya pasó, no es un riesgo: es un
+     evento de pérdida, y va en la tarea 06.</p>
+
+  <div class="captura">
+    <span class="rotulo">Riesgos → Registrar un riesgo</span>
+    <span class="pin" data-ancla="a-navriesgo" style="left:18.46%; top:21.47%">1</span>
+    <span class="pin" data-ancla="a-nombre" style="left:97.17%; top:25.54%">2</span>
+    <span class="pin" data-ancla="a-causa" style="left:59.28%; top:56.35%">3</span>
+    <span class="pin" data-ancla="a-prob" style="left:59.28%; top:69.78%">4</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Matriz</div>
+        <a href="#t3" class="on" id="a-navriesgo">Riesgos</a><a href="#t3">Controles</a>
+        <a href="#t3">Planes de acción</a><a href="#t3">Mis pendientes</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra">
+          <h4>Registrar un riesgo</h4>
+          <span class="btn pri">Guardar</span>
+        </div>
+        <div class="card">
+          <div class="in">
+            <div class="campo">
+              <label>Nombre del riesgo</label>
+              <div class="inp" id="a-nombre">Error en el registro de operaciones de caja</div>
+              <div class="ayuda">Qué puede pasar, en una frase.</div>
+            </div>
+            <div class="rej c2">
+              <div class="campo"><label>Proceso</label>
+                <div class="inp sel">Operaciones de ventanilla</div></div>
+              <div class="campo"><label>Área</label>
+                <div class="inp sel">Operaciones</div></div>
+            </div>
+            <div class="rej c2">
+              <div class="campo"><label>Causa</label>
+                <div class="inp" id="a-causa">Alta rotación de cajeros y capacitación insuficiente</div></div>
+              <div class="campo"><label>Consecuencia</label>
+                <div class="inp">Descuadre de caja y reproceso contable</div></div>
+            </div>
+            <div class="rej c2">
+              <div class="campo"><label>Probabilidad</label>
+                <div class="inp sel" id="a-prob">4 · Alta — entre 2 y 4 veces al año</div></div>
+              <div class="campo"><label>Impacto</label>
+                <div class="inp sel">3 · Medio — relevante en el proceso</div></div>
+            </div>
+            <div class="campo">
+              <label>Responsable del riesgo</label>
+              <div class="inp sel">Ana Torres · Operaciones</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Riesgos → Registrar un riesgo.</b>
+      <span class="detalle">También está el botón en el Tablero.</span></li>
+    <li><b>Describe qué puede pasar</b>, y en qué proceso y área.
+      <span class="detalle">El proceso y el área tienen que existir ya en los catálogos. Si no
+      encuentras el tuyo, avisa al administrador.</span></li>
+    <li><b>Separa la causa de la consecuencia.</b>
+      <span class="detalle">La causa es <i>por qué</i> podría ocurrir; la consecuencia es
+      <i>qué pasaría</i>. Confundirlas es el error más común, y hace que el riesgo no se pueda
+      tratar: los planes de acción atacan causas.</span></li>
+    <li><b>Valora probabilidad e impacto</b> con la tabla de abajo, y pulsa <b>Guardar</b>.</li>
+  </ol>
+
+  <table class="ref">
+    <tr><th>Nivel</th><th>Probabilidad</th><th>Impacto</th></tr>
+    <tr><td>1 · Muy bajo</td><td>Una vez cada 4 años o menos</td>
+        <td>Insignificante</td></tr>
+    <tr><td>2 · Bajo</td><td>Una vez cada 2 a 3 años</td>
+        <td>Menor, absorbido por el proceso</td></tr>
+    <tr><td>3 · Medio</td><td>Una vez al año</td>
+        <td>Relevante en el proceso o servicio</td></tr>
+    <tr><td>4 · Alto</td><td>Entre 2 y 4 veces al año</td>
+        <td>Significativo en resultados o clientes</td></tr>
+    <tr><td>5 · Muy alto</td><td>5 o más veces al año</td>
+        <td>Severo, con efecto regulatorio o reputacional</td></tr>
+  </table>
+
+  <div class="nota">
+    <b>Guardaste el riesgo y la criticidad residual sale vacía</b>
+    Es normal. El residual sale de los controles, y todavía no hay ninguno evaluado. Registra
+    los controles que mitigan este riesgo y evalúalos (tarea 04): recién entonces aparece.
+  </div>
+
+
+  <!-- ══════════════ 4 · EVALUAR CONTROL ══════════════ -->
+  <h2 class="tarea" id="t4"><span class="n">TAREA 04</span>Evaluar un control</h2>
+  <span class="quien">Gestor de Riesgos</span>
+  <p class="intro">Es la pantalla que más cuesta al principio y la que más se usa después.
+     Son <b>nueve calificaciones</b>: seis dicen si el control está bien pensado, tres dicen si
+     de verdad se ejecuta.</p>
+
+  <div class="captura">
+    <span class="rotulo">Controles → Evaluar</span>
+    <span class="pin" data-ancla="a-diseno" style="left:45.04%; top:15.26%">1</span>
+    <span class="pin" data-ancla="a-ejecucion" style="left:48.92%; top:64.25%">2</span>
+    <span class="pin" data-ancla="a-guardareval" style="left:96.78%; top:90.02%">3</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Matriz</div>
+        <a href="#t4">Riesgos</a><a href="#t4" class="on">Controles</a>
+        <a href="#t4">Planes de acción</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra">
+          <h4>CT-031 · Arqueo sorpresivo de caja</h4>
+        </div>
+        <div class="card">
+          <header><h5 id="a-diseno">Diseño — ¿está bien pensado?</h5><span class="chip n">6 variables</span></header>
+          <div class="in pegado">
+            <table class="t">
+              <tr><td style="width:58%">Según su diseño</td>
+                  <td><span class="chip v">Adecuado</span></td></tr>
+              <tr><td>Oportunidad</td><td><span class="chip v">Adecuado</span></td></tr>
+              <tr><td>Periodicidad</td><td><span class="chip a">Parcial</span></td></tr>
+              <tr><td>Asignación de responsable</td><td><span class="chip v">Adecuado</span></td></tr>
+              <tr><td>Documentación</td><td><span class="chip a">Parcial</span></td></tr>
+              <tr><td>Constancia de ejecución</td><td><span class="chip v">Adecuado</span></td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <header><h5 id="a-ejecucion">Ejecución — ¿se ejecuta de verdad?</h5><span class="chip n">3 variables</span></header>
+          <div class="in pegado">
+            <table class="t">
+              <tr><td style="width:58%">Materialización del riesgo</td>
+                  <td><span class="chip v">No se materializó</span></td></tr>
+              <tr><td>Diseño y cobertura</td><td><span class="chip v">Cubre</span></td></tr>
+              <tr><td>Evidencia de ejecución</td>
+                  <td><span class="chip n" style="border-style:dashed">Sin calificar</span></td></tr>
+            </table>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <span class="btn">Adjuntar evidencia</span>
+          <span class="btn pri" id="a-guardareval">Guardar evaluación</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Califica las seis variables de diseño.</b>
+      <span class="detalle">Según su diseño · Oportunidad · Periodicidad · Asignación de
+      responsable · Documentación · Constancia de ejecución.</span></li>
+    <li><b>Califica las tres de ejecución.</b>
+      <span class="detalle">Materialización del riesgo · Diseño y cobertura · Evidencia de
+      ejecución.</span></li>
+    <li><b>Adjunta la evidencia</b> y pulsa <b>Guardar evaluación</b>.
+      <span class="detalle">Al guardar, el sistema recalcula el riesgo residual y fija la fecha
+      de la próxima evaluación.</span></li>
+  </ol>
+
+  <div class="ojo">
+    <b>Las nueve tienen que estar calificadas</b>
+    Si falta una —como «Evidencia de ejecución» en la imagen—, el sistema no guarda y te dice
+    cuál falta. No es un capricho: una solidez calculada con datos incompletos se vería igual de
+    confiable que una completa, y no lo es.
+  </div>
+
+
+  <!-- ══════════════ 5 · AVANCE DE PLAN ══════════════ -->
+  <h2 class="tarea" id="t5"><span class="n">TAREA 05</span>Reportar el avance de un plan</h2>
+  <span class="quien">Quien tenga el plan a su cargo</span>
+  <p class="intro">Lo que más vas a hacer si tienes planes asignados. Se llega desde
+     <b>Mis pendientes</b> o desde <b>Planes de acción</b>.</p>
+
+  <div class="captura">
+    <span class="rotulo">Planes de acción → Avance</span>
+    <span class="pin" data-ancla="a-acum" style="left:97.17%; top:37.99%">1</span>
+    <span class="pin" data-ancla="a-quehizo" style="left:97.17%; top:57.91%">2</span>
+    <span class="pin" data-ancla="a-pend" style="left:97.17%; top:73.31%">3</span>
+    <span class="pin" data-ancla="a-guardaravance" style="left:97.17%; top:83.57%">4</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Matriz</div>
+        <a href="#t5">Riesgos</a><a href="#t5">Controles</a>
+        <a href="#t5" class="on">Planes de acción</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra"><h4>PA-014 · Reforzar la conciliación diaria</h4></div>
+        <div class="card">
+          <header><h5>Registrar avance</h5>
+            <span class="chip a">Vence el 12/08/2026</span></header>
+          <div class="in">
+            <div class="campo">
+              <label>Avance acumulado</label>
+              <div class="inp" id="a-acum">65 %</div>
+              <div class="ayuda">El total alcanzado, no lo que avanzaste esta vez.</div>
+            </div>
+            <div class="campo">
+              <label>Qué se hizo</label>
+              <div class="inp" id="a-quehizo">Se implementó la conciliación automática en 3 de las 5 agencias</div>
+            </div>
+            <div class="campo">
+              <label>Pendientes</label>
+              <div class="inp" id="a-pend">Faltan las agencias de Cusco y Arequipa</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+              <span class="btn">Adjuntar evidencia</span>
+              <span class="btn pri" id="a-guardaravance">Guardar avance</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Escribe el avance acumulado</b>, no el del periodo.
+      <span class="detalle">Si ibas en 40 % y avanzaste 25, escribe 65.</span></li>
+    <li><b>Di qué se hizo</b>, concreto.
+      <span class="detalle">«Se avanzó según lo previsto» no le sirve a nadie dentro de seis
+      meses. «Se implementó en 3 de las 5 agencias» sí.</span></li>
+    <li><b>Di qué falta.</b>
+      <span class="detalle">Es lo que se lee en la reunión de seguimiento.</span></li>
+    <li><b>Adjunta la evidencia</b> y guarda.</li>
+  </ol>
+
+  <div class="ojo">
+    <b>Reportar avance no cambia la fecha del plan</b>
+    Mover la fecha de compromiso es otra operación, exige sustento, y el sistema
+    <b>cuenta las veces</b> que se reprogramó. Aparece en el informe del Comité: un plan
+    reprogramado cuatro veces cuenta una historia que un plan «en curso» no cuenta.
+  </div>
+
+
+  <!-- ══════════════ 6 · EVENTO ══════════════ -->
+  <h2 class="tarea" id="t6"><span class="n">TAREA 06</span>Registrar un evento de pérdida</h2>
+  <span class="quien">Responsable de Proceso · Gestor de Riesgos</span>
+  <p class="intro">Un evento es <b>lo que ya pasó</b>. Regístralo aunque todavía no sepas el
+     monto final: es preferible un evento con la pérdida por confirmar que un evento que nadie
+     registró porque faltaba un dato.</p>
+
+  <div class="captura">
+    <span class="rotulo">Eventos de pérdida → Registrar un evento</span>
+    <span class="pin" data-ancla="a-fechas" style="left:59.28%; top:29.51%">1</span>
+    <span class="pin" data-ancla="a-riesgoasoc" style="left:97.17%; top:45.02%">2</span>
+    <span class="pin" data-ancla="a-bruta" style="left:59.28%; top:60.53%">3</span>
+    <span class="pin" data-ancla="a-descrip" style="left:97.17%; top:80.6%">4</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Vigilancia</div>
+        <a href="#t6" class="on">Eventos de pérdida</a><a href="#t6">Indicadores</a>
+        <a href="#t6">Matriz de accesos</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra"><h4>Registrar un evento</h4><span class="btn pri">Guardar</span></div>
+        <div class="card">
+          <div class="in">
+            <div class="rej c2">
+              <div class="campo"><label>Fecha de ocurrencia</label>
+                <div class="inp" id="a-fechas">03/08/2026</div></div>
+              <div class="campo"><label>Fecha de descubrimiento</label>
+                <div class="inp">05/08/2026</div></div>
+            </div>
+            <div class="campo"><label>Riesgo asociado</label>
+              <div class="inp sel" id="a-riesgoasoc">R-007 · Error en el registro de operaciones de caja</div></div>
+            <div class="rej c2">
+              <div class="campo"><label>Pérdida bruta</label>
+                <div class="inp" id="a-bruta">S/ 4,850.00</div></div>
+              <div class="campo"><label>Pérdida neta</label>
+                <div class="inp">S/ 1,200.00</div>
+                <div class="ayuda">Después de recuperaciones.</div></div>
+            </div>
+            <div class="campo"><label>Descripción</label>
+              <div class="inp" id="a-descrip">Descuadre en la agencia Miraflores por doble registro</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Pon las dos fechas.</b>
+      <span class="detalle">Cuándo ocurrió y cuándo se supo. La diferencia entre ambas dice
+      cuánto tardó la entidad en detectarlo, y eso es información en sí misma.</span></li>
+    <li><b>Vincúlalo al riesgo</b> de la matriz que se materializó.</li>
+    <li><b>Registra la pérdida bruta y la neta.</b>
+      <span class="detalle">La neta es después de recuperaciones y seguros. Es la que se compara
+      con el apetito aprobado por el Comité.</span></li>
+    <li><b>Describe qué pasó</b> y guarda.</li>
+  </ol>
+
+  <div class="ojo">
+    <b>Al cerrar el evento, registra la causa raíz</b>
+    El sistema te avisará si intentas cerrarlo sin ella. Cerrar un evento sin analizar por qué
+    ocurrió es la forma más común de perder el valor de haberlo registrado. Los eventos abiertos
+    más de 30 días sin causa generan un aviso automático.
+  </div>
+
+
+  <!-- ══════════════ 7 · KRI ══════════════ -->
+  <h2 class="tarea" id="t7"><span class="n">TAREA 07</span>Registrar la medición de un indicador</h2>
+  <span class="quien">Quien tenga el indicador a su cargo</span>
+  <p class="intro">Los indicadores avisan <b>antes</b> de que un riesgo se materialice — pero
+     solo si alguien los mide. Un KRI que nadie mide no es un indicador: es una intención.</p>
+
+  <div class="captura">
+    <span class="rotulo">Indicadores → Medir</span>
+    <span class="pin" data-ancla="a-medir" style="left:95.59%; top:27.27%">1</span>
+    <span class="pin" data-ancla="a-valor" style="left:97.17%; top:66.19%">2</span>
+    <span class="pin" data-ancla="a-coment" style="left:97.17%; top:81.21%">3</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Vigilancia</div>
+        <a href="#t7">Eventos de pérdida</a><a href="#t7" class="on">Indicadores</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra"><h4>Indicadores</h4></div>
+        <div class="card">
+          <div class="in pegado">
+            <table class="t">
+              <tr><th>Código</th><th>Indicador</th><th>Valor</th><th>Umbrales</th>
+                  <th>Estado</th><th></th></tr>
+              <tr>
+                <td class="cod">KRI-03</td>
+                <td>Descuadres de caja por mes</td>
+                <td class="cod">7</td><td class="cod">≤3 / ≤6</td>
+                <td><span class="chip r">Rojo</span></td>
+                <td><span class="btn min" id="a-medir">Medir</span></td>
+              </tr>
+              <tr>
+                <td class="cod">KRI-05</td>
+                <td>Rotación de personal de ventanilla</td>
+                <td class="cod">12 %</td><td class="cod">≤10 / ≤18</td>
+                <td><span class="chip a">Ámbar</span></td>
+                <td><span class="btn min">Medir</span></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <header><h5>KRI-03 · Registrar medición</h5></header>
+          <div class="in">
+            <div class="rej c2">
+              <div class="campo"><label>Periodo</label><div class="inp sel">Julio 2026</div></div>
+              <div class="campo"><label>Valor</label><div class="inp" id="a-valor">7</div></div>
+            </div>
+            <div class="campo"><label>Comentario</label>
+              <div class="inp" id="a-coment">Concentrados en la agencia Miraflores tras el cambio de turno</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Pulsa «Medir»</b> en la fila del indicador.</li>
+    <li><b>Elige el periodo y escribe el valor.</b>
+      <span class="detalle">El semáforo lo calcula el sistema comparándolo con los umbrales.</span></li>
+    <li><b>Escribe un comentario</b> si el valor se sale de lo normal.
+      <span class="detalle">Un número rojo sin explicación obliga a reconstruir qué pasó, meses
+      después y con menos memoria.</span></li>
+  </ol>
+
+
+  <!-- ══════════════ 8 · REPORTES ══════════════ -->
+  <h2 class="tarea" id="t8"><span class="n">TAREA 08</span>Descargar el informe del Comité</h2>
+  <span class="quien">Gestor de Riesgos · Alta Dirección · Auditoría</span>
+  <p class="intro">El consolidado que se lleva a la sesión, ya armado.</p>
+
+  <div class="captura">
+    <span class="rotulo">Reportes</span>
+    <span class="pin" data-ancla="a-word" style="left:97.17%; top:37.56%">1</span>
+    <span class="pin" data-ancla="a-excel" style="left:97.17%; top:61.24%">2</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Gobierno</div>
+        <a href="#t8" class="on">Reportes</a><a href="#t8">Auditoría</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra"><h4>Reportes</h4></div>
+        <div class="rej c4" style="margin-bottom:13px">
+          <div class="cifrero"><div class="v">38</div><div class="e">Riesgos</div></div>
+          <div class="cifrero"><div class="v" style="color:var(--rojo)">6</div>
+               <div class="e">Sobre tolerancia</div></div>
+          <div class="cifrero"><div class="v" style="color:var(--ambar)">4</div>
+               <div class="e">Planes vencidos</div></div>
+          <div class="cifrero"><div class="v" style="color:var(--verde)">21</div>
+               <div class="e">Planes al día</div></div>
+        </div>
+        <div class="card">
+          <header><h5>Informe para el Comité de Riesgos</h5>
+            <span class="btn pri min" id="a-word">Descargar en Word</span></header>
+          <div class="in" style="font-size:12.5px;color:var(--grafito)">
+            Perfil de riesgo, riesgos sobre la tolerancia, planes vencidos y reprogramaciones.
+          </div>
+        </div>
+        <div class="card">
+          <header><h5>Reportes individuales</h5>
+            <span class="btn min" id="a-excel">Descargar en Excel</span></header>
+          <div class="in pegado">
+            <table class="t">
+              <tr><td>Matriz de riesgos</td><td style="text-align:right">
+                <span class="chip n">Excel</span></td></tr>
+              <tr><td>Planes de acción</td><td style="text-align:right">
+                <span class="chip n">Excel</span></td></tr>
+              <tr><td>Eventos de pérdida</td><td style="text-align:right">
+                <span class="chip n">Excel</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>«Descargar en Word»</b> en el informe del Comité.
+      <span class="detalle">Trae el perfil de riesgo, los riesgos sobre la tolerancia, los planes
+      vencidos y las reprogramaciones.</span></li>
+    <li><b>«Descargar en Excel»</b> si necesitas los datos para trabajarlos aparte.</li>
+  </ol>
+
+
+  <!-- ══════════════ 9 · 2FA ══════════════ -->
+  <h2 class="tarea" id="t9"><span class="n">TAREA 09</span>Proteger tu cuenta en dos pasos</h2>
+  <span class="quien">Cuentas del sistema · cinco minutos</span>
+  <p class="intro">La mejora de seguridad individual más grande que puedes hacer en cinco
+     minutos. Si entras con Microsoft, tu segundo factor ya lo administra la entidad.</p>
+
+  <div class="captura">
+    <span class="rotulo">Mi cuenta → Verificación en dos pasos</span>
+    <span class="pin" data-ancla="a-yo" style="left:96.78%; top:8.48%">1</span>
+    <span class="pin" data-ancla="a-qr" style="left:46.78%; top:40.22%">2</span>
+    <span class="pin" data-ancla="a-codigo" style="left:97.17%; top:34.97%">3</span>
+    <span class="pin" data-ancla="a-respaldo" style="left:97.17%; top:54.82%">4</span>
+    <div class="app">
+      <nav class="riel">
+        <div class="marca"><span class="s">SGR</span><span class="x">B89</span></div>
+        <div class="g">Panorama</div>
+        <a href="#t9">Tablero</a><a href="#t9">Agenda</a>
+      </nav>
+      <div class="lienzo">
+        <div class="barra">
+          <h4>Verificación en dos pasos</h4>
+          <div class="yo" id="a-yo"><span class="av">AT</span> Ana Torres</div>
+        </div>
+        <div class="card">
+          <div class="in">
+            <div class="rej c2">
+              <div>
+                <div id="a-qr" style="width:120px;height:120px;background:var(--tinta);
+                            border-radius:8px;margin:0 auto;display:flex;align-items:center;
+                            justify-content:center;color:var(--nieve);font-size:10px;
+                            letter-spacing:.1em">CÓDIGO QR</div>
+                <p class="ayuda" style="text-align:center;margin-top:8px">
+                  Escanéalo con la aplicación de tu teléfono</p>
+              </div>
+              <div>
+                <div class="campo">
+                  <label>Escribe el código que muestra la aplicación</label>
+                  <div class="inp cod" id="a-codigo" style="font-family:var(--cifra);letter-spacing:.3em">
+                    4 8 2 1 9 6</div>
+                </div>
+                <div class="aviso-p" id="a-respaldo" style="margin-top:12px">
+                  <b>Guarda estos códigos de respaldo</b><br>
+                  <span style="font-family:var(--cifra);font-size:11px;line-height:1.9">
+                    7K2M-9QW4 &nbsp; B3XH-1LPZ<br>
+                    R8DN-6VCT &nbsp; M5JY-0FSE</span>
+                </div>
+                <div style="text-align:right;margin-top:10px">
+                  <span class="btn pri">Activar</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="pasos">
+    <li><b>Pulsa tu nombre</b>, arriba a la derecha, y entra a «Verificación en dos pasos».</li>
+    <li><b>Escanea el código QR</b> con Microsoft Authenticator o Google Authenticator.</li>
+    <li><b>Escribe el código de seis dígitos</b> que muestra la aplicación y pulsa
+      <b>Activar</b>.
+      <span class="detalle">Cambia cada treinta segundos: si se te vence mientras escribes,
+      usa el siguiente.</span></li>
+    <li><b>Guarda los códigos de respaldo</b> en un lugar seguro.
+      <span class="detalle">Son la <b>única</b> forma de entrar si pierdes el teléfono. Cada
+      uno sirve una vez.</span></li>
+  </ol>
+
+
+  <!-- ══════════════ 10 · PROBLEMAS ══════════════ -->
+  <h2 class="tarea" id="t10"><span class="n">TAREA 10</span>Si algo no sale</h2>
+  <span class="quien">Todos</span>
+  <p class="intro">Lo que más pasa, y qué hacer.</p>
+
+  <table class="ref">
+    <tr><th style="width:38%">Lo que ves</th><th>Qué hacer</th></tr>
+    <tr><td>Entro y el menú está vacío</td>
+        <td>Falta que te asignen un perfil. Avisa al administrador con tu nombre de usuario y
+            pulsa «Volver a comprobar».</td></tr>
+    <tr><td>«Tu cuenta corporativa no está en el grupo autorizado»</td>
+        <td>Pide que te incorporen al grupo del SGR. Lo gestiona el área de sistemas.</td></tr>
+    <tr><td>No veo una opción que otra persona sí ve</td>
+        <td>Tu perfil no la incluye. Si la necesitas para tu trabajo, pídesela al administrador
+            explicando para qué.</td></tr>
+    <tr><td>Guardé un riesgo y el residual sale vacío</td>
+        <td>Falta evaluar sus controles. Sin las nueve variables no hay solidez, y sin solidez
+            no hay residual.</td></tr>
+    <tr><td>No me llegan los avisos por correo</td>
+        <td>Revisa que tu cuenta tenga correo registrado, arriba a la derecha sobre tu nombre.
+            Si lo tiene, avisa al administrador.</td></tr>
+    <tr><td>El sistema me cerró la sesión solo</td>
+        <td>Por inactividad. Es un control de seguridad y no se puede desactivar por usuario.</td></tr>
+    <tr><td>Me equivoqué al registrar algo</td>
+        <td>Edítalo. Quedará rastro en la pista de auditoría, y está bien: es su función. Si el
+            registro entero fue un error, el administrador puede eliminarlo.</td></tr>
+    <tr><td>Perdí el teléfono del segundo paso</td>
+        <td>Usa un código de respaldo. Si los agotaste, el administrador puede restablecerte la
+            verificación.</td></tr>
+  </table>
+
+  <div class="nota" style="margin-top:34px">
+    <b>¿Falta algo en esta guía?</b>
+    Está escrita antes de que el sistema entre en uso, así que le faltan las dudas reales.
+    Anota lo que no encuentres y dilo en la reunión de seguimiento: esta guía se corrige después
+    del piloto.
+  </div>
+
+</div>
+
+<a href="#" class="arriba">↑ Arriba</a>
+
+</body>
+</html>
