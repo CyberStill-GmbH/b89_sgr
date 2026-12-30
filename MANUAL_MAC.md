@@ -206,7 +206,7 @@ Borra lo que está **entre las comillas** (con la tecla de borrar) y pega tu cla
 Debe quedar así, con las comillas intactas:
 
 ```
-SECRET_KEY="kJ8mP2nQ7rT4vX9wY1zB3cD5fG6hJ0kL8mN2pQ4rS6tU8vW0xY2z"
+SECRET_KEY="CAMBIAR"
 ```
 
 **5.5** Baja hasta la línea `ADMIN_CLAVE=` y cambia también esa contraseña:

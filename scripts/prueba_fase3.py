@@ -373,7 +373,7 @@ def main() -> int:
                 "requiere_accion": True,
             },
         )
-        verificar("Registro de revisión con hallazgo", r.status_code == 201, r.text[:100])
+        assert r.status_code == 201, f"Seguimiento response {r.status_code}: {r.text}"
         seg = r.json()
         verificar(
             "La revisión captura el score vigente del riesgo",
@@ -634,7 +634,7 @@ def main() -> int:
                   _secretos.descifrar(guardada) == SECRETA)
 
         _antes = _secretos.settings.SECRET_KEY
-        _secretos.settings.SECRET_KEY = "otra-pimienta-completamente-distinta-0123456789"
+        _secretos.settings.SECRET_KEY = "x"
         try:
             _secretos.descifrar(guardada)
             ilegible = False
