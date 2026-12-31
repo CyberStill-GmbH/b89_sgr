@@ -17,7 +17,7 @@ Terraform y guiones para operar el SGR en la cuenta de B89 (`us-east-1`).
 | ALB interno con CloudFront | Igual, unidos por un *VPC origin* | El ALB no tiene IP pública y solo acepta tráfico que haya aprobado el WAF (ver [Seguridad](#seguridad-y-ci)). |
 | Reutilizar el WAF del SOC | WAF propio con la misma política y una copia de su lista negra | El del SOC es regional y CloudFront solo admite los globales. |
 | Secretos en GitHub | Secrets Manager y Parameter Store | GitHub no necesita ninguna credencial de AWS. |
-| Redis | ElastiCache (Valkey, compatible con Redis) | Lleva el límite de intentos y la caché. La aplicación no usa colas. |
+| Redis | ElastiCache (Valkey, compatible con Redis) | Lleva la cola de correos, el límite de intentos y la caché. |
 
 La instancia está en una subred pública solo para salir a internet sin un NAT Gateway (unos 33 USD al
 mes). Su grupo de seguridad no admite ninguna conexión desde internet.
@@ -146,6 +146,11 @@ terraform -chdir=infrastructure/app apply -replace=aws_instance.app
 **Restaurar.** RDS permite volver a cualquier momento de los últimos 14 días y AWS Backup guarda 35 días
 de evidencias. Ambos restauran en un recurso nuevo, que hay que incorporar a Terraform. No se ha hecho
 un simulacro de restauración.
+
+**Cola de correos.** Los avisos y las contraseñas temporales que se piden por correo se envían en
+segundo plano, con hasta 5 intentos separados por 3 minutos. Cada aviso muestra su resultado en la
+bandeja. El motivo de un fallo sale en los registros: `sudo docker logs sgr | grep sgr.cola`. Si Redis no
+está disponible, los correos se envían en el momento.
 
 ## Seguridad y CI
 

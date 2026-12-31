@@ -165,8 +165,8 @@ resource "aws_db_instance" "sgr" {
 }
 
 # ── Redis (ElastiCache, motor Valkey) ────────────────────────────────────────
-# Límite de intentos de ingreso y caché de parámetros. No guarda nada que no se pueda perder: si
-# se cae, la aplicación sigue con la memoria del proceso. Por eso un solo nodo y sin copias.
+# Cola de correos, límite de intentos y caché. Si se cae, la aplicación sigue con la memoria del
+# proceso y vuelve a encolar los avisos que quedaran sin enviar. Por eso un solo nodo y sin copias.
 
 resource "aws_elasticache_subnet_group" "sgr" {
   name       = local.nombre
