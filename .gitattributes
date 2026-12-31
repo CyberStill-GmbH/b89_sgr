@@ -1,0 +1,6 @@
+# Se ejecutan en Linux o se comparan byte a byte: siempre con fin de línea LF.
+*.sh text eol=lf
+*.tftpl text eol=lf
+*.tf text eol=lf
+*.hcl text eol=lf
+*.pem text eol=lf

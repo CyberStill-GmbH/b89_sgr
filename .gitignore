@@ -56,3 +56,11 @@ REPORTE_manual_DAAS.md
 .test-artifacts/
 pytest-cache-files-*/
 .claude/
+
+# Terraform: el estado y los planes pueden contener datos sensibles.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
