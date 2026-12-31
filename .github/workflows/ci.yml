@@ -25,7 +25,7 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Run unit, integration and end-to-end tests in Docker
         run: docker compose -f compose.test.yml run --build --rm test
 
@@ -33,7 +33,7 @@ jobs:
     name: Static checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Build the runtime image
         run: docker build --tag sgr-app:ci .
       - name: Validate production Compose configuration
