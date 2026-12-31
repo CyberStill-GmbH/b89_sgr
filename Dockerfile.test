@@ -21,7 +21,7 @@ COPY run.py ./run.py
 COPY pyproject.toml ./pyproject.toml
 COPY .env.example ./.env.example
 
-RUN useradd --system --uid 10001 sgr && chown sgr /workspace
+RUN useradd --create-home --uid 10001 sgr && chown sgr /workspace
 USER 10001
 
 CMD ["python", "-m", "pytest", "-q", "--cov=app", "--cov-report=term-missing", "--cov-report=xml"]
