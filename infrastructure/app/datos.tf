@@ -75,8 +75,9 @@ resource "aws_ssm_parameter" "redis_url" {
 # consola de Secrets Manager; Terraform no las vuelve a escribir (la versión queda fija en 1).
 #
 #   ADMIN_USUARIO / ADMIN_CLAVE   primer ingreso; el sistema obliga a cambiar la clave.
-#   SMTP_USER / SMTP_PASSWORD     cuenta de Gmail y su «contraseña de aplicación» (la da Google).
-#   ENTRA_CLIENT_SECRET           secreto de la aplicación de Microsoft Entra ID.
+#   SMTP_USER                     buzón que envía los avisos.
+#   SMTP_PASSWORD                 solo para Gmail: su «contraseña de aplicación» (la da Google).
+#   ENTRA_*                       aplicación de Microsoft Entra ID: ingreso y correo.
 resource "aws_secretsmanager_secret" "credenciales" {
   name        = "sgr/prod/credenciales"
   description = "SGR: administrador inicial, Gmail y Entra ID. Se edita aqui."
@@ -91,6 +92,8 @@ resource "aws_secretsmanager_secret_version" "credenciales" {
     ADMIN_CLAVE         = ephemeral.random_password.admin.result
     SMTP_USER           = "REEMPLAZAR@gmail.com"
     SMTP_PASSWORD       = ephemeral.random_password.smtp.result
+    ENTRA_TENANT_ID     = "REEMPLAZAR"
+    ENTRA_CLIENT_ID     = "REEMPLAZAR"
     ENTRA_CLIENT_SECRET = "REEMPLAZAR"
   })
 }

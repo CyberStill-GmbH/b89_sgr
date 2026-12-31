@@ -97,11 +97,14 @@ En la consola de Secrets Manager está lo que edita una persona, en `sgr/prod/cr
 | Clave | Valor inicial | Qué hacer |
 |---|---|---|
 | `ADMIN_USUARIO`, `ADMIN_CLAVE` | `admin` y una clave generada | Primer ingreso; el sistema obliga a cambiarla. |
-| `SMTP_USER`, `SMTP_PASSWORD` | Relleno | Poner la cuenta de Gmail y su [contraseña de aplicación](https://myaccount.google.com/apppasswords). La genera Google: ninguna otra sirve. |
-| `ENTRA_CLIENT_SECRET` | `REEMPLAZAR` | Solo si se usa el ingreso con Microsoft. |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID` | `REEMPLAZAR` | Identificadores de la aplicación en Entra ID. |
+| `ENTRA_CLIENT_SECRET` | `REEMPLAZAR` | El **valor** del secreto de esa aplicación, no su identificador. |
+| `SMTP_USER` | Relleno | Buzón que envía los avisos. |
+| `SMTP_PASSWORD` | Relleno | Solo para Gmail: su [contraseña de aplicación](https://myaccount.google.com/apppasswords). |
 
 Tras editarlo, aplica los cambios con `./infrastructure/desplegar.sh`. El correo se
-activa cuando `SMTP_USER` deja de contener `REEMPLAZAR`.
+activa por Microsoft 365 si están los tres datos de Entra ID (la aplicación necesita el permiso
+`Mail.Send`) y, si no, por Gmail si hay una contraseña de aplicación.
 
 Parameter Store guarda, en `/sgr/prod/*`, lo que gestiona Terraform. Para rotar la clave de la base o de
 Redis, sube `version_clave_bd` o `version_clave_redis`, aplica y despliega.

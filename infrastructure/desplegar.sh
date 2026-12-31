@@ -83,15 +83,18 @@ SECRET_KEY=$1
 DATABASE_URL=$2
 REDIS_URL=$3
 FIN
-  # Lo que siga en REEMPLAZAR no se entrega; el correo se activa solo cuando está completo.
+  # Lo que siga en REEMPLAZAR no se entrega. El correo se activa solo cuando está completo: por
+  # Microsoft 365 si hay conexión con Entra ID y, si no, por Gmail.
   "$AWS" secretsmanager get-secret-value --secret-id sgr/prod/credenciales --query SecretString --output text |
     tr -d '\r' | python -c '
 import json, sys
 c = {k: v for k, v in json.load(sys.stdin).items() if v and "REEMPLAZAR" not in v}
-if "SMTP_USER" in c:
-    c.update(SMTP_ENABLED="true", SMTP_HOST="smtp.gmail.com", SMTP_PORT="587", SMTP_FROM=c["SMTP_USER"])
-else:
-    c.pop("SMTP_PASSWORD", None)
+usuario, clave = c.pop("SMTP_USER", ""), c.pop("SMTP_PASSWORD", "")
+if usuario and all(c.get("ENTRA_" + k) for k in ("TENANT_ID", "CLIENT_ID", "CLIENT_SECRET")):
+    c.update(SMTP_ENABLED="true", CORREO_METODO="graph", SMTP_FROM=usuario)
+elif usuario and len(clave.replace(" ", "")) == 16:  # Así son las contraseñas de aplicación de Google.
+    c.update(SMTP_ENABLED="true", SMTP_HOST="smtp.gmail.com", SMTP_PORT="587",
+             SMTP_USER=usuario, SMTP_PASSWORD=clave, SMTP_FROM=usuario)
 sys.stdout.write("".join(f"{k}={v}\n" for k, v in c.items()))'
 }
 
