@@ -107,8 +107,9 @@ resource "aws_db_parameter_group" "sgr" {
   family = "postgres17"
 
   parameter {
-    name  = "rds.force_ssl"
-    value = "1"
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot" # Es su valor de fábrica; así lo registra RDS.
   }
 
   parameter {
