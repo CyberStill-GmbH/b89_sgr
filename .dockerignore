@@ -17,6 +17,8 @@ coverage.xml
 htmlcov
 datos
 pentest
+infrastructure
+!infrastructure/certs
 scripts/pentest.py
 manual_visual
 *.db

@@ -14,11 +14,19 @@ RUN groupadd --system --gid 10001 sgr \
     && chown -R sgr:sgr /app
 
 COPY requirements-docker.txt requirements.txt ./
-RUN python -m pip install --no-cache-dir -r requirements-docker.txt
+# pip se retira tras instalar: en ejecución no se usa y arrastra su propia copia de setuptools.
+RUN python -m pip install --no-cache-dir -r requirements-docker.txt \
+    && python -m pip uninstall -y pip
 
 COPY --chown=sgr:sgr app ./app
 COPY --chown=sgr:sgr scripts ./scripts
 COPY --chown=sgr:sgr run.py ./run.py
+# CA de Amazon RDS (us-east-1): permite sslmode=verify-full contra la base gestionada.
+COPY infrastructure/certs/rds-us-east-1.pem ./certs/rds-ca.pem
+
+# Con el sistema de archivos raíz en solo lectura, /tmp es lo único escribible fuera de datos/.
+# Declararlo aquí conserva sus permisos (1777) al montarlo como volumen.
+VOLUME ["/tmp"]
 
 USER 10001:10001
 EXPOSE 8000
