@@ -21,6 +21,9 @@ engine = create_engine(
     settings.DATABASE_URL,
     echo=settings.SQL_ECHO,
     future=True,
+    # Comprueba la conexión antes de usarla: un reinicio o mantenimiento del servidor de base
+    # deja muertas las del pool, y sin esto la primera petición posterior fallaría.
+    pool_pre_ping=not es_sqlite,
     connect_args={"check_same_thread": False} if es_sqlite else {},
 )
 

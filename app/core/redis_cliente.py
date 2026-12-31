@@ -18,6 +18,9 @@ from app.core.config import settings
 
 log = logging.getLogger("sgr.redis")
 
+# Para el registro: la URL puede llevar la contraseña, el servidor no.
+_SERVIDOR = settings.REDIS_URL.rsplit("@", 1)[-1].split("://")[-1]
+
 _cliente = None
 _proximo_intento = 0.0
 _REINTENTO_SEGUNDOS = 15.0
@@ -53,10 +56,10 @@ def cliente():
         c.ping()
     except Exception as exc:  # noqa: BLE001
         log.warning("Redis no responde en %s (%s); se usa memoria local.",
-                    settings.REDIS_URL, exc)
+                    _SERVIDOR, exc)
         return None
 
-    log.info("Redis conectado en %s.", settings.REDIS_URL)
+    log.info("Redis conectado en %s.", _SERVIDOR)
     _cliente = c
     return _cliente
 
