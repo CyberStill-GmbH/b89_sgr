@@ -9,12 +9,12 @@
 # Para actualizar: cambia la versión aquí, ejecuta scripts/verificar.py completo, y solo
 # entonces da el cambio por bueno.
 
-fastapi==0.140.0
-uvicorn[standard]==0.51.0
-SQLAlchemy==2.0.51
-pydantic[email]==2.13.4
-pydantic-settings==2.14.2
-python-multipart==0.0.32
+fastapi==0.169.1
+uvicorn[standard]==0.58.0
+SQLAlchemy==2.1.10
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.37
 openpyxl==3.1.5
 python-docx==1.2.0
 
@@ -25,11 +25,11 @@ python-docx==1.2.0
 #
 # Si esta biblioteca falta, el sistema sigue funcionando: la pantalla ofrece escribir la clave
 # a mano en lugar de escanear.
-qrcode==8.2
+qrcode==8.3.1
 
 # La base de zonas horarias. En Linux y macOS viene con el sistema; en Windows no, y sin ella
 # el sistema no podría mostrar la hora local de la entidad.
-tzdata==2025.2
+tzdata==2026.6
 
 # Cifrado de las credenciales que se administran desde la pantalla —hoy, la contraseña del
 # buzón de correo—. Se guardan cifradas con una clave derivada de SECRET_KEY, que vive en el
@@ -41,7 +41,7 @@ tzdata==2025.2
 # Si falta, el sistema ARRANCA IGUAL: las credenciales en base quedan deshabilitadas y la
 # pantalla pide ponerlas en el .env. Un sistema de gestión de riesgos que no levanta por no
 # poder guardar una contraseña de correo sería una prioridad mal puesta.
-cryptography==50.0.0
+cryptography==51.0.1
 
 # ── Conectores de base de datos, NO instalados de fábrica ───────────────────
 #
@@ -61,7 +61,7 @@ cryptography==50.0.0
 # Se ancla webauthn 2.8.0 para conservar su API estable. La versión actual de cryptography
 # satisface su requisito mínimo y recibe las correcciones de seguridad identificadas por
 # pip-audit.
-webauthn==2.8.0
+webauthn==3.1.0
 
 # PostgreSQL. Opcional: el sistema funciona con SQLite sin instalarlo, y con Postgres en
 # cuanto DATABASE_URL apunte a uno. Se recomienda Postgres en producción por dos razones que
@@ -71,7 +71,7 @@ webauthn==2.8.0
 #
 # La variante [binary] trae la biblioteca compilada y no exige tener libpq en el equipo, que
 # es lo que suele atascar la instalación en Windows.
-psycopg[binary]==3.3.6
+psycopg[binary]==3.3.11
 
 # ── Redis (OPCIONAL) ─────────────────────────────────────────────────────────
 # Límite de intentos COMPARTIDO entre procesos/réplicas y caché de parámetros calientes para
