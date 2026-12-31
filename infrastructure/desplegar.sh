@@ -99,7 +99,7 @@ sys.stdout.write("".join(f"{k}={v}\n" for k, v in c.items()))'
 }
 
 for i in $(seq 30); do
-  remoto test -f /opt/sgr/listo && break
+  remoto sudo test -f /opt/sgr/listo && break
   [ "$i" = 30 ] && { echo "La instancia no terminó de prepararse: revisa /var/log/cloud-init-output.log"; exit 1; }
   sleep 10
 done
