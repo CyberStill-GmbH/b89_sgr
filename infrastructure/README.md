@@ -14,7 +14,7 @@ Terraform y guiones para operar el SGR en la cuenta de B89 (`us-east-1`).
 |---|---|---|
 | Lambda | Una instancia EC2 `t4g.micro` con el contenedor | Lambda exige un rol de IAM, que no se puede crear en esta cuenta. Además, detrás de un ALB limita cada petición a 1 MB (las evidencias llegan a 20 MB) y no conserva los ingresos SSO y MFA a medias, que la aplicación guarda en memoria. Fargate también exige un rol. |
 | RDS | RDS PostgreSQL 17 `db.t4g.micro` | Sin cambios. |
-| ALB interno con CloudFront | Igual, unidos por un *VPC origin* | El ALB no tiene IP pública: no se puede saltar CloudFront. |
+| ALB interno con CloudFront | Igual, unidos por un *VPC origin* | El ALB no tiene IP pública y solo acepta tráfico que haya aprobado el WAF (ver [Seguridad](#seguridad-y-ci)). |
 | Reutilizar el WAF del SOC | WAF propio con la misma política y una copia de su lista negra | El del SOC es regional y CloudFront solo admite los globales. |
 | Secretos en GitHub | Secrets Manager y Parameter Store | GitHub no necesita ninguna credencial de AWS. |
 | Redis | ElastiCache (Valkey, compatible con Redis) | Lleva el límite de intentos y la caché. La aplicación no usa colas. |
@@ -71,6 +71,8 @@ terraform -chdir=infrastructure/app apply      # unos 15 minutos
 - Si ElastiCache falla con `InvalidCredentialsException` la primera vez, repite el `apply`: AWS estaba
   creando su rol de servicio.
 - Si `aws` apunta a la CLI v1, indica la v2 con `AWS_CLI=/ruta/a/aws`.
+- Si `desplegar.sh` avisa de un desfase del reloj, sincroniza la hora del equipo: la firma del túnel
+  caduca en 60 segundos.
 - Confirma el correo de suscripción de SNS; hasta entonces no llegan alarmas.
 
 ## Desplegar una versión
@@ -82,7 +84,9 @@ Para volver a una versión publicada: `git checkout <commit>` y `./infrastructur
 
 ## Secretos
 
-Las contraseñas se generan durante el `apply` y no quedan en el estado de Terraform.
+Las contraseñas se generan durante el `apply` y no quedan en el estado de Terraform. La excepción es el
+token del WAF, porque ni el WAF ni el ALB admiten valores de solo escritura; el estado está cifrado y
+no es público.
 
 En la consola de Secrets Manager está lo que edita una persona, en `sgr/prod/credenciales`:
 
@@ -140,6 +144,14 @@ de evidencias. Ambos restauran en un recurso nuevo, que hay que incorporar a Ter
 un simulacro de restauración.
 
 ## Seguridad y CI
+
+Nada llega a la aplicación sin pasar por el WAF. Lo garantizan dos controles independientes:
+
+- **Red.** El ALB solo admite conexiones del grupo de seguridad que AWS asigna al *VPC origin*.
+- **Token.** El WAF añade una cabecera secreta (`x-amzn-waf-sgr-token`) a cada petición que aprueba, y el
+  ALB responde 403 si falta. Si alguien desasociara el WAF, el sitio dejaría de responder en lugar de
+  quedar expuesto. Se rota con `terraform apply -replace=random_password.token_waf`, con unos segundos
+  de corte.
 
 [`infra.yml`](../.github/workflows/infra.yml) comprueba formato y validez de Terraform y ejecuta Trivy
 sobre Terraform, los Dockerfile y la imagen. Un hallazgo alto o crítico bloquea el cambio; en la imagen,
