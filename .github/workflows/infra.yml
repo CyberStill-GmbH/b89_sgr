@@ -1,0 +1,90 @@
+name: Infraestructura
+
+# Solo revisa: este repositorio no tiene credenciales de AWS. El despliegue se hace con
+# infrastructure/desplegar.sh y la sesión del operador.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "11 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+
+# Acciones fijadas por SHA: una etiqueta se puede mover a otro código (le ocurrió a trivy-action).
+env:
+  TRIVY_VERSION: v0.77.0
+
+jobs:
+  terraform:
+    name: Terraform (formato y validez)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        stack: [bootstrap, app]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.16.5
+      - run: terraform fmt -check -recursive infrastructure
+      - run: terraform -chdir=infrastructure/${{ matrix.stack }} init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infrastructure/${{ matrix.stack }} validate
+
+  iac:
+    name: Trivy (Terraform y Dockerfile)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Analizar
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: config
+          scan-ref: .
+          trivyignores: infrastructure/.trivyignore
+          format: sarif
+          output: trivy-iac.sarif
+      - name: Publicar en Code scanning
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.fork != true }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: trivy-iac.sarif
+          category: trivy-iac
+      - name: Bloquear si hay hallazgos altos o críticos
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          skip-setup-trivy: true
+          scan-type: config
+          scan-ref: .
+          trivyignores: infrastructure/.trivyignore
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  imagen:
+    name: Trivy (imagen)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t sgr:ci .
+      - name: Bloquear si hay vulnerabilidades altas o críticas con corrección disponible
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: image
+          image-ref: sgr:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

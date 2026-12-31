@@ -22,3 +22,10 @@ updates:
       timezone: America/Lima
     open-pull-requests-limit: 10
 
+  - package-ecosystem: terraform
+    directories: ["/infrastructure/bootstrap", "/infrastructure/app"]
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:30"
+      timezone: America/Lima
