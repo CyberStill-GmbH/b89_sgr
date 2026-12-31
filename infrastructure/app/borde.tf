@@ -92,6 +92,20 @@ data "aws_cloudfront_origin_request_policy" "todo" {
   name = "Managed-AllViewer"
 }
 
+# La aplicación solo envía HSTS si ve HTTPS en su tramo; aquí se envía siempre. El resto de cabeceras
+# de seguridad las pone ella.
+resource "aws_cloudfront_response_headers_policy" "hsts" {
+  name = "${local.nombre}-hsts"
+
+  security_headers_config {
+    strict_transport_security {
+      access_control_max_age_sec = 31536000
+      include_subdomains         = true
+      override                   = true
+    }
+  }
+}
+
 #trivy:ignore:AWS-0010 El registro de accesos es el del WAF, que ve todas las peticiones.
 resource "aws_cloudfront_distribution" "sgr" {
   comment         = "SGR"
@@ -116,12 +130,13 @@ resource "aws_cloudfront_distribution" "sgr" {
   # Sin caché: la API responde datos por usuario y la interfaz ya se revalida con ETag. Se reenvía
   # todo, incluido Host, que es lo que valida el certificado y la regla del ALB.
   default_cache_behavior {
-    target_origin_id         = "alb"
-    viewer_protocol_policy   = "redirect-to-https"
-    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
-    cached_methods           = ["GET", "HEAD"]
-    cache_policy_id          = data.aws_cloudfront_cache_policy.sin_cache.id
-    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.todo.id
+    target_origin_id           = "alb"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods             = ["GET", "HEAD"]
+    cache_policy_id            = data.aws_cloudfront_cache_policy.sin_cache.id
+    origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.todo.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.hsts.id
   }
 
   viewer_certificate {
