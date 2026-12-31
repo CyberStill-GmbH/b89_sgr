@@ -24,17 +24,21 @@ mes). Su grupo de seguridad no admite ninguna conexión desde internet.
 
 ## Costo
 
-Estimación mensual con precios bajo demanda de `us-east-1`, en USD y con poco tráfico:
+Estimación mensual en `us-east-1`, en USD y con poco tráfico:
 
 | Servicio | USD/mes |
 |---|---:|
 | ALB | 17 |
 | RDS (instancia y 20 GB) | 14 |
-| EC2, disco e IP pública | 11 |
+| EC2 (reservada a 1 año), disco e IP pública | 9 |
 | WAF (web ACL y 5 reglas) | 10 |
 | ElastiCache | 9 |
 | Secretos, DNS, registros, EFS y ECR | 2 |
-| **Total** | **≈ 63** |
+| **Total** | **≈ 61** |
+
+La instancia `t4g.micro` tiene una reserva de 1 año, sin pago inicial, hasta el 31 de diciembre de 2027.
+Se paga se use o no: cambiar `instancia` a otra familia haría perder el descuento. Reservar también RDS y
+Redis bajaría el total a unos 55 USD. AWS no ofrece descuento anual para el ALB.
 
 CloudFront queda dentro de su capa gratuita con el uso previsto. Lo que más movería la factura es
 `bd_multi_az = true`, que añade unos 14 USD.
