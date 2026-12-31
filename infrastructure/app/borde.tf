@@ -67,18 +67,29 @@ resource "aws_route53_record" "sgr" {
 
 # ── CloudFront ───────────────────────────────────────────────────────────────
 
+# AWS no deja modificar un VPC origin en uso: al cambiar el protocolo se crea otro, CloudFront pasa a
+# usarlo y después se borra el anterior.
+resource "terraform_data" "protocolo_origen" {
+  input = var.dominio_listo ? "https-only" : "http-only"
+}
+
 resource "aws_cloudfront_vpc_origin" "alb" {
   vpc_origin_endpoint_config {
-    name                   = local.nombre
+    name                   = "${local.nombre}-${terraform_data.protocolo_origen.output}"
     arn                    = aws_lb.sgr.arn
     http_port              = 80
     https_port             = 443
-    origin_protocol_policy = var.dominio_listo ? "https-only" : "http-only"
+    origin_protocol_policy = terraform_data.protocolo_origen.output
 
     origin_ssl_protocols {
       items    = ["TLSv1.2"]
       quantity = 1
     }
+  }
+
+  lifecycle {
+    create_before_destroy = true
+    replace_triggered_by  = [terraform_data.protocolo_origen]
   }
 
   depends_on = [aws_internet_gateway.sgr, aws_lb_listener.app]
