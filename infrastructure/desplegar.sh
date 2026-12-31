@@ -20,6 +20,10 @@ REGISTRO=$CUENTA.dkr.ecr.$AWS_REGION.amazonaws.com
 actual=$("$AWS" sts get-caller-identity --query Account --output text | tr -d '\r')
 [ "$actual" = "$CUENTA" ] || { echo "La sesión es de la cuenta $actual, no de B89 ($CUENTA)."; exit 1; }
 
+# El túnel se firma con la hora local y caduca en 60 segundos.
+desfase=$(($(date +%s) - $(date -d "$(curl -sI "https://sts.$AWS_REGION.amazonaws.com" | tr -d '\r' | sed -n 's/^[Dd]ate: //p')" +%s)))
+[ "${desfase#-}" -lt 45 ] || { echo "El reloj del equipo difiere ${desfase#-} s de la hora real. Sincronízalo y repite."; exit 1; }
+
 TMP=$(mktemp -d)
 command -v cygpath >/dev/null && TMP=$(cygpath -m "$TMP")
 trap 'rm -rf "$TMP"' EXIT
@@ -45,7 +49,7 @@ if ! docker manifest inspect "$IMAGEN" >/dev/null 2>&1; then
 fi
 
 echo "▸ Túnel"
-salida() { terraform -chdir="$RAIZ/infrastructure/app" output -raw "$1"; }
+salida() { terraform -chdir=infrastructure/app output -raw "$1"; }
 INSTANCIA=$(salida instancia)
 ANFITRION=$(salida anfitrion)
 
@@ -54,7 +58,7 @@ ssh-keygen -q -t ed25519 -N '' -f "$TMP/clave" # Efímera: AWS la acepta durante
 remoto() {
   "$AWS" ec2-instance-connect send-ssh-public-key --instance-id "$INSTANCIA" \
     --instance-os-user ec2-user --ssh-public-key "$(cat "$TMP/clave.pub")" >/dev/null
-  ssh -q -i "$TMP/clave" -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+  ssh -o LogLevel=ERROR -i "$TMP/clave" -o IdentitiesOnly=yes -o ConnectTimeout=20 \
     -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$TMP/conocidos" \
     -o ProxyCommand="\"$AWS\" ec2-instance-connect open-tunnel --instance-id $INSTANCIA" \
     "ec2-user@$INSTANCIA" "$@"
@@ -105,4 +109,4 @@ remoto sudo install -m 600 /dev/stdin /opt/sgr/entorno.nuevo <<<"$ENTORNO"
 
 echo "▸ Despliegue"
 "$AWS" ecr get-login-password | remoto sudo docker login --username AWS --password-stdin "$REGISTRO" >/dev/null
-remoto sudo bash -s -- "$IMAGEN" "$REGISTRO" < "$RAIZ/infrastructure/remoto.sh"
+remoto sudo bash -s -- "$IMAGEN" "$REGISTRO" < infrastructure/remoto.sh
