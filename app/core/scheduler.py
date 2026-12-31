@@ -42,6 +42,9 @@ def _ciclo() -> None:
                 log.info("Se generaron %s ocurrencia(s) de tareas periódicas.", len(nuevas))
 
             notificaciones.evaluar_reglas(db)
+            olvidados = notificaciones.reencolar_olvidados(db)
+            if olvidados:
+                log.warning("Se recuperaron %s aviso(s) sin enviar.", olvidados)
             auth.purgar_sesiones_expiradas(db)
             # El registro de actividad crece rápido porque anota también las consultas
             borradas = actividad.purgar(db, settings.RETENCION_ACTIVIDAD_DIAS)

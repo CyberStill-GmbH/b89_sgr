@@ -16,16 +16,18 @@ from typing import Callable
 import logging
 import smtplib
 import socket
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturoAgotado
 from datetime import date, timedelta
 from email.message import EmailMessage
 
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
+from app.core import cola
 from app.core.config import settings
-from app.core.database import ahora
+from app.core.database import SessionLocal, ahora
 from app.modules.notificaciones import plantillas
 from app.domain.models import Notificacion, ReglaNotificacion
 
@@ -360,14 +362,101 @@ def emitir(
     db.flush()
 
     if correo and _correo_habilitado(db):
-        enviado, error = enviar_correo(correo, titulo, mensaje, db=db)
-        notificacion.enviada_correo = enviado
-        notificacion.error_envio = error
+        if cola.activa():
+            # Se encola al confirmar la transacción, no ahora: antes, la cola buscaría un aviso
+            # que todavía no existe, y si la operación se deshace no debe salir ningún correo.
+            notificacion.error_envio = EN_COLA
+            db.info.setdefault(_POR_ENCOLAR, []).append(notificacion.id)
+        else:
+            enviado, error = enviar_correo(correo, titulo, mensaje, db=db)
+            notificacion.enviada_correo = enviado
+            notificacion.error_envio = error
         db.add(notificacion)
 
     if confirmar:
         db.commit()
     return notificacion
+
+
+# ── Envío en segundo plano ───────────────────────────────────────────────────
+
+EN_COLA = "En cola de envío."
+_POR_ENCOLAR = "avisos_por_encolar"
+
+
+def _enviar_aviso(datos: dict, ultimo: bool) -> str | None:
+    """Trabajo de la cola: envía por correo un aviso de la bandeja y anota el resultado."""
+    with SessionLocal() as db:
+        aviso = db.get(Notificacion, datos["id"])
+        if aviso is None or aviso.enviada_correo or not aviso.destinatario_correo:
+            return None
+        enviado, error = enviar_correo(
+            aviso.destinatario_correo, aviso.titulo, aviso.mensaje, db=db
+        )
+        aviso.enviada_correo = enviado
+        aviso.error_envio = error if enviado or ultimo else f"{error} Se reintentará."[:500]
+        db.commit()
+        return None if enviado else (error or "sin detalle")
+
+
+def _enviar_suelto(datos: dict, _ultimo: bool) -> str | None:
+    """Trabajo de la cola: un correo que no corresponde a ningún aviso de la bandeja."""
+    with SessionLocal() as db:
+        enviado, error = enviar_correo(datos["destino"], datos["asunto"], datos["cuerpo"], db=db)
+    return None if enviado else (error or "sin detalle")
+
+
+def encolar_correo(destino: str, asunto: str, cuerpo: str, vigencia: int) -> bool:
+    """Deja un correo en la cola. False si no hay cola: entonces hay que enviarlo en el momento."""
+    return cola.encolar(
+        "correo", {"destino": destino, "asunto": asunto, "cuerpo": cuerpo}, vigencia
+    )
+
+
+def _al_confirmar(sesion: Session) -> None:
+    if sesion.in_nested_transaction():
+        return  # Un punto de guardado no es la confirmación definitiva.
+    for identificador in sesion.info.pop(_POR_ENCOLAR, []):
+        if not cola.encolar("aviso", {"id": identificador}):
+            # Redis cayó justo ahora. Se envía en un hilo, porque en este punto la sesión ya no
+            # admite consultas; no hay reintentos, así que es el último.
+            threading.Thread(
+                target=_enviar_aviso, args=({"id": identificador}, True), daemon=True
+            ).start()
+
+
+def _al_deshacer(sesion: Session) -> None:
+    if not sesion.in_nested_transaction():
+        sesion.info.pop(_POR_ENCOLAR, None)
+
+
+def reencolar_olvidados(db: Session) -> int:
+    """
+    Vuelve a encolar los avisos que llevan más de una hora esperando.
+
+    Redis puede perder su contenido —el nodo se reemplaza, alguien lo vacía—, y un aviso que
+    dijera «en cola» para siempre sería un aviso perdido en silencio. Si resultara estar dos
+    veces, el segundo intento ve que ya se envió y no hace nada.
+    """
+    if not cola.activa():
+        return 0
+    olvidados = db.execute(
+        select(Notificacion.id).where(
+            Notificacion.enviada_correo.is_(False),
+            Notificacion.error_envio == EN_COLA,
+            Notificacion.creado_en < ahora() - timedelta(hours=1),
+        )
+    ).scalars().all()
+    return sum(cola.encolar("aviso", {"id": i}) for i in olvidados)
+
+
+def instalar_cola() -> None:
+    """Conecta los avisos con la cola. Repetirlo no tiene efecto."""
+    cola.registrar("aviso", _enviar_aviso)
+    cola.registrar("correo", _enviar_suelto)
+    for nombre, enganche in (("after_commit", _al_confirmar), ("after_rollback", _al_deshacer)):
+        if not event.contains(Session, nombre, enganche):
+            event.listen(Session, nombre, enganche)
 
 
 def _enviar_por_graph(

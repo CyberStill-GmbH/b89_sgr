@@ -1,7 +1,17 @@
 name: sgr-tests
 
 services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      retries: 30
+
   test:
+    depends_on:
+      redis:
+        condition: service_healthy
     build:
       context: .
       dockerfile: Dockerfile.test
@@ -10,6 +20,7 @@ services:
     environment:
       SCHEDULER_ENABLED: "false"
       REDIS_HABILITADO: "false"
+      REDIS_PRUEBAS: redis://redis:6379/0 # Solo la usan las pruebas de la cola.
       SMTP_ENABLED: "false"
       PYTHONUTF8: "1"
       PYTHONIOENCODING: utf-8

@@ -252,7 +252,7 @@ def pedir_por_correo(db: Session, identificador: str, origen: str | None) -> dic
         )
         return resultado
 
-    from app.modules.notificaciones.service import enviar_correo
+    from app.modules.notificaciones.service import encolar_correo, enviar_correo
 
     cuerpo = (
         f"Hola {usuario.nombre}:\n\n"
@@ -264,9 +264,12 @@ def pedir_por_correo(db: Session, identificador: str, origen: str | None) -> dic
         "Si no pediste esto, avisa al área de sistemas: alguien intentó restablecer tu cuenta. "
         "Tu contraseña anterior ya no sirve, así que conviene resolverlo pronto."
     )
-    enviado, error = enviar_correo(
-        usuario.correo, "Contraseña temporal del Sistema de Gestión de Riesgos", cuerpo, db=db
-    )
+    asunto = "Contraseña temporal del Sistema de Gestión de Riesgos"
+    # Con cola la respuesta sale en el acto. Además de no hacer esperar, evita que la demora del
+    # envío delate que la cuenta existe. Pasada la vigencia de la clave ya no se reintenta.
+    if encolar_correo(usuario.correo, asunto, cuerpo, VIGENCIA_MINUTOS * 60):
+        return resultado
+    enviado, error = enviar_correo(usuario.correo, asunto, cuerpo, db=db)
 
     if not enviado:
         resultado["aviso_de_instalacion"] = (

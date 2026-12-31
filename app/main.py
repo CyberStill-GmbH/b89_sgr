@@ -97,7 +97,7 @@ def _detalle_validacion(campo: str, error: dict) -> str:
 @asynccontextmanager
 async def ciclo_vida(_: FastAPI):
     """Prepara el esquema, siembra catálogos y deja lista la cuenta administradora."""
-    from app.core import scheduler
+    from app.core import cola, scheduler
     from app.modules.asignaciones import service as asignaciones
     from app.modules.catalogos import service as catalogos
     from app.modules.notificaciones import service as notificaciones
@@ -133,6 +133,9 @@ async def ciclo_vida(_: FastAPI):
     finally:
         db.close()
 
+    # Antes que el vigilante: su primera pasada ya puede dejar correos en la cola.
+    notificaciones.instalar_cola()
+    cola.iniciar()
     scheduler.iniciar()
 
     log.info("%s v%s — %s", settings.APP_NAME, settings.VERSION, settings.ENTIDAD)
@@ -140,6 +143,7 @@ async def ciclo_vida(_: FastAPI):
     log.info("API docs   http://%s:%s/docs", settings.HOST, settings.PORT)
     yield
     scheduler.detener()
+    cola.detener()
     log.info("SGR detenido.")
 
 
