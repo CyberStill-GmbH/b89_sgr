@@ -1,0 +1,3 @@
+# Copia este archivo como terraform.tfvars (no se versiona).
+correo_alertas = "alguien@example.com"
+dominio_listo  = false # true cuando la zona esté delegada (ver README, «Dominio»).

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Prepara la instancia. No recibe secretos: el user-data es legible desde la API de EC2.
+set -euxo pipefail
+
+dnf install -y docker amazon-efs-utils
+
+# Los registros del contenedor rotan: 5 archivos de 20 MB.
+mkdir -p /etc/docker
+cat > /etc/docker/daemon.json <<'JSON'
+{ "log-driver": "json-file", "log-opts": { "max-size": "20m", "max-file": "5" }, "live-restore": true }
+JSON
+
+mkdir -p /mnt/sgr
+echo "${efs}:/ /mnt/sgr efs _netdev,tls,accesspoint=${acceso} 0 0" >> /etc/fstab
+until mountpoint -q /mnt/sgr; do mount /mnt/sgr || sleep 10; done
+
+# Docker no arranca sin el disco: si no, la aplicación escribiría evidencias en la instancia.
+mkdir -p /etc/systemd/system/docker.service.d
+printf '[Unit]\nRequiresMountsFor=/mnt/sgr\n' > /etc/systemd/system/docker.service.d/efs.conf
+systemctl daemon-reload
+systemctl enable --now docker
+
+install -d -m 700 /opt/sgr
+touch /opt/sgr/listo

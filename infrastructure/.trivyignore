@@ -1,0 +1,9 @@
+# Hallazgos aceptados para todo el stack. Los puntuales van junto a cada recurso.
+
+# Cifrado con clave propia (KMS, 1 USD/mes cada una). Todo está cifrado con claves de AWS.
+AWS-0132
+AWS-0033
+AWS-0098
+
+# Registro de accesos del bucket de estado: exigiría otro bucket para un solo operador.
+AWS-0089
