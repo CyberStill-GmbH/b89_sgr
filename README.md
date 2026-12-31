@@ -45,6 +45,7 @@ de verdad hay que reemplazar los textos y revisar las valoraciones con el área.
 |---|---|
 | **`MANUAL_INSTALACION.md`** | Instalación en Windows y operación completa del sistema |
 | **`MANUAL_MAC.md`** | Instalación en Mac, paso a paso, para quien no programa |
+| **[`infrastructure/README.md`](infrastructure/README.md)** | Despliegue en AWS con Terraform: arquitectura, costo y operación |
 | **`README.md`** | Este documento: arquitectura, decisiones de diseño y verificación |
 
 El manual de Mac cubre solo la puesta en marcha, porque es lo único que cambia entre sistemas
