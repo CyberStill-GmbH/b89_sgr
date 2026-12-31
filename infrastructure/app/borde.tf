@@ -156,13 +156,34 @@ resource "aws_wafv2_ip_set" "lista_negra" {
   addresses          = data.aws_wafv2_ip_set.soc.addresses
 }
 
+# Prueba de que una petición pasó por el WAF. Lo inserta el WAF y lo comprueba el ALB: si alguien
+# desasocia el WAF o llega por otra vía, recibe un 403. Ninguno de los dos recursos admite
+# argumentos write-only, así que este valor sí queda en el estado (cifrado y privado).
+resource "random_password" "token_waf" {
+  length  = 48
+  special = false
+}
+
+locals {
+  token_waf_nombre = "sgr-token"                            # Nombre en la regla del WAF...
+  token_waf_header = "x-amzn-waf-${local.token_waf_nombre}" # ...al que AWS antepone este prefijo.
+}
+
 resource "aws_wafv2_web_acl" "sgr" {
   name        = local.nombre
   description = "SGR: politica equivalente a la del SOC"
   scope       = "CLOUDFRONT"
 
+  # A lo que pasa todas las reglas, el WAF le añade el token que exige el ALB.
   default_action {
-    allow {}
+    allow {
+      custom_request_handling {
+        insert_header {
+          name  = local.token_waf_nombre
+          value = random_password.token_waf.result
+        }
+      }
+    }
   }
 
   rule {

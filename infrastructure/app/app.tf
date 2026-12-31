@@ -42,7 +42,7 @@ resource "aws_lb_listener" "app" {
   ssl_policy        = var.dominio_listo ? "ELBSecurityPolicy-TLS13-1-2-2021-06" : null
   certificate_arn   = local.certificado
 
-  # Lo que no venga con nuestro dominio no llega a la aplicación.
+  # Lo que no venga con nuestro dominio y con el token del WAF no llega a la aplicación.
   default_action {
     type = "fixed-response"
 
@@ -60,6 +60,13 @@ resource "aws_lb_listener_rule" "sgr" {
   condition {
     host_header {
       values = [local.anfitrion]
+    }
+  }
+
+  condition {
+    http_header {
+      http_header_name = local.token_waf_header
+      values           = [random_password.token_waf.result]
     }
   }
 

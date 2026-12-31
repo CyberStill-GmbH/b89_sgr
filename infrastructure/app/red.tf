@@ -94,8 +94,13 @@ resource "aws_route_table_association" "privada" {
 
 # ── Grupos de seguridad: CloudFront → ALB → app → (RDS | Redis | EFS) ────────────────
 
-data "aws_ec2_managed_prefix_list" "cloudfront" {
-  name = "com.amazonaws.global.cloudfront.origin-facing"
+# Lo crea AWS junto con el VPC origin. Es más estricto que la lista de direcciones de CloudFront,
+# que incluye las distribuciones de cualquier cliente.
+data "aws_security_group" "vpc_origin" {
+  vpc_id = aws_vpc.sgr.id
+  name   = "CloudFront-VPCOrigins-Service-SG"
+
+  depends_on = [aws_cloudfront_vpc_origin.alb]
 }
 
 resource "aws_security_group" "alb" {
@@ -129,12 +134,12 @@ resource "aws_security_group" "efs" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_cloudfront" {
-  security_group_id = aws_security_group.alb.id
-  description       = "Desde CloudFront (VPC origin)"
-  prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront.id
-  ip_protocol       = "tcp"
-  from_port         = local.origen_puerto
-  to_port           = local.origen_puerto
+  security_group_id            = aws_security_group.alb.id
+  description                  = "Solo desde el VPC origin de CloudFront"
+  referenced_security_group_id = data.aws_security_group.vpc_origin.id
+  ip_protocol                  = "tcp"
+  from_port                    = local.origen_puerto
+  to_port                      = local.origen_puerto
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_app" {
