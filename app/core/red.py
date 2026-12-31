@@ -12,6 +12,7 @@ cabecera se ignora por completo.
 from __future__ import annotations
 
 from fastapi import Request
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.core.config import settings
 
@@ -39,3 +40,25 @@ def ip_de_origen(request: Request) -> str | None:
     if indice < 0:
         indice = 0
     return partes[indice]
+
+
+class OrigenReal:
+    """
+    Sustituye la dirección de la conexión por la del cliente real cuando hay proxy declarado.
+
+    La pista de auditoría y el registro de actividad anotan `request.client.host`. Detrás de un
+    balanceador esa dirección es la del balanceador, y todas las operaciones quedarían firmadas
+    con la misma IP. Se corrige una sola vez, a la entrada, con la misma regla que ya usa el
+    límite de intentos. Sin PROXY_CONFIABLE no cambia nada.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and settings.PROXY_CONFIABLE:
+            origen = ip_de_origen(Request(scope))
+            if origen:
+                puerto = scope["client"][1] if scope.get("client") else 0
+                scope = {**scope, "client": (origen, puerto)}
+        await self.app(scope, receive, send)

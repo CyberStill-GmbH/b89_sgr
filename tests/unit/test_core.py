@@ -72,3 +72,30 @@ def test_huella_token_no_es_el_token_y_es_determinista():
 def test_conversion_utc_a_hora_entidad():
     utc = datetime(2026, 12, 30, 17, 0, tzinfo=timezone.utc)
     assert fechas.a_local(utc).hour == 12
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("confiable", "esperada"),
+    [(True, "198.51.100.7"), (False, "10.90.0.130")],
+)
+def test_origen_real_detras_de_cloudfront_y_alb(monkeypatch, confiable, esperada):
+    """Con dos saltos se toma la IP que añadió CloudFront, no la que envía el cliente."""
+    import asyncio
+
+    from app.core import red
+
+    monkeypatch.setattr(red.settings, "PROXY_CONFIABLE", confiable)
+    monkeypatch.setattr(red.settings, "PROXY_SALTOS_CONFIABLES", 2)
+    visto = {}
+
+    async def app(scope, _receive, _send):
+        visto["ip"] = scope["client"][0]
+
+    scope = {
+        "type": "http",
+        "client": ("10.90.0.130", 4321),
+        "headers": [(b"x-forwarded-for", b"1.2.3.4, 198.51.100.7, 10.90.0.140")],
+    }
+    asyncio.run(red.OrigenReal(app)(scope, None, None))
+    assert visto["ip"] == esperada

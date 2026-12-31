@@ -212,10 +212,13 @@ def crear_app() -> FastAPI:
     # El registro de actividad envuelve toda la API. Se añade antes de los routers para
     # que también capture las peticiones que fallan por falta de permiso.
     from app.core.cabeceras import CabecerasDeSeguridad
+    from app.core.red import OrigenReal
     from app.modules.actividad.middleware import RegistroDeActividad
 
     app.add_middleware(RegistroDeActividad)
     app.add_middleware(CabecerasDeSeguridad)
+    # El último añadido es el primero en ejecutarse: el resto ya ve la dirección correcta.
+    app.add_middleware(OrigenReal)
 
     for enrutador in (
         auth, usuarios,
